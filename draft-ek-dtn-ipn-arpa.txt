@@ -4,22 +4,24 @@
 
 Delay/Disruption Tolerant Networking                            E. Kline
 Internet-Draft                                 Aalyria Technologies, LLC
-Intended status: Standards Track                        20 November 2026
-Expires: 24 May 2027
+Intended status: Standards Track                         6 December 2026
+Expires: 9 June 2027
 
 
-                The ipn.arpa Zone and IPN DNS Operations
+           The bp7.arpa Zone and SVCB Discovery for IPN Nodes
                       draft-ek-dtn-ipn-arpa-latest
 
 Abstract
 
-   This document requests the creation of ipn.arpa, an infrastructure
-   DNS namespace for the Bundle Protocol (BP).  It maps a Fully
-   Qualified Node Number to the DNS base name N.A.ipn.arpa., where N is
-   the Node Number and A is the Allocator Identifier.  A BP Agent can
-   use that name to discover a convergence-layer endpoint at the
-   destination or at a relay.  This document specifies an SRV binding
-   for version 4 of the TCP Convergence-Layer Protocol (TCPCLv4).
+   This individual draft proposes bp7.arpa, a DNS namespace for
+   discovery using Bundle Protocol version 7 identifiers.  It defines
+   one mapping: a BP Agent that knows an IPN destination can query a
+   Service Binding (SVCB) record set for an ingress willing to receive
+   bundles for that node.  The ingress can be the node itself or a
+   relay.  The draft proposes a service parameter to advertise the TCP
+   Convergence-Layer Protocol version 4 (TCPCLv4) and another to name
+   the BP peer expected at an offered endpoint.  Discovery does not
+   change the bundle's destination or establish a route to it.
 
 About This Document
 
@@ -53,7 +55,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 24 May 2027.
+   This Internet-Draft will expire on 9 June 2027.
 
 Copyright Notice
 
@@ -73,38 +75,35 @@ Table of Contents
 
    1.  Introduction
    2.  Conventions and Definitions
-   3.  Concept of Operations
-     3.1.  Discovery Model
-     3.2.  TCPCLv4 Discovery Binding
-     3.3.  Examples
-       3.3.1.  Example A: Service Records in the Allocator's Zone
-       3.3.2.  Example B: Service Lookup Redirected through a CNAME
-       3.3.3.  Shared Ingress Behavior
-     3.4.  DNS Constraints
-     3.5.  Other Convergence Layers
+   3.  IPN Ingress Discovery
+     3.1.  IPN SVCB Mapping
+     3.2.  Resolving the Service
+     3.3.  TCPCLv4 Service Parameter
+     3.4.  Expected Peer Node ID
+     3.5.  Examples
+       3.5.1.  Direct ServiceMode Records
+       3.5.2.  Shared Ingress via CNAME or AliasMode
    4.  Operational Considerations
      4.1.  Discovery Results and Failures
      4.2.  Caching and Operation During Disruption
      4.3.  Locally Served Namespaces
      4.4.  Managing Allocator Ranges
    5.  Security Considerations
-     5.1.  Authentication and Forwarding Policy
+     5.1.  Ingress Selection and Peer Authentication
+       5.1.1.  TCPCLv4 Peer Identity
      5.2.  DNSSEC
        5.2.1.  Validation by BP Agents
-     5.3.  Convergence-Layer Peer Identity
-     5.4.  Privacy
-     5.5.  Resource Consumption
+     5.3.  Privacy and Resource Consumption
    6.  IAB Considerations
    7.  IANA Considerations
-     7.1.  Creation of ipn.arpa
+     7.1.  Creation of bp7.arpa
      7.2.  Publication Restrictions
-       7.2.1.  Allocator Identifier Zero
-       7.2.2.  Experimental Use Allocator Identifiers
      7.3.  Allocator DNS Provisioning
        7.3.1.  Request Authorization
        7.3.2.  Provisioning Alternatives
        7.3.3.  DS Records for Delegated Allocator Zones
-       7.3.4.  Request Validation and Allocation Review
+     7.4.  Underscored DNS Node Name
+     7.5.  SVCB Service Parameter Keys
    8.  References
      8.1.  Normative References
      8.2.  Informative References
@@ -112,24 +111,24 @@ Table of Contents
 
 1.  Introduction
 
-   The Bundle Protocol (BP) [RFC9171] supports communication in networks
-   subject to delay and disruption.  In the ipn URI scheme [RFC9758],
-   IANA assigns Allocator Identifiers, and Allocators assign Node
-   Numbers.  An Allocator can hold more than one identifier.  The pair
-   of Allocator Identifier and Node Number forms a Fully Qualified Node
-   Number (FQNN).
+   A Bundle Protocol Agent (BP Agent) using version 7 (BPv7) [RFC9171]
+   can know a destination endpoint identifier (EID) without knowing a
+   network host or an allocator's DNS domain.  This draft develops one
+   option for working group discussion: a common starting point in
+   bp7.arpa. and one scheme-specific DNS question.  It defines only the
+   IPN mapping.
 
-   A BP Agent can know an IPN destination without knowing a DNS domain
-   associated with its allocator.  The ipn.arpa namespace provides a
-   common starting point for discovery and links DNS administration to
-   allocator assignments.  The FQNN determines the DNS base name
-   (Section 3.1); the convergence-layer (CL) discovery binding
-   determines which name and record type to query.
+   An eligible Allocator Identifier A has one optional parent-zone
+   configuration at A.bp7.arpa. for all schemes.  Beneath it,
+   X.A.bp7.arpa. is a shared numeric suffix.  X has no scheme-
+   independent meaning.  An NS delegation at that suffix delegates all
+   its scheme children.  Neither a separate zone per number nor a
+   separate zone per scheme is required.
 
-   Discovery is optional.  It supplies candidate next hops, not routes
-   or contact plans.  The BP Agent makes forwarding decisions under its
-   configured policy.  Not all FQNNs have public discovery data
-   (Section 7.2).
+   For IPN, X is a Node Number.  A future specification might define
+   _imc.X.A.bp7.arpa. or _iac.X.A.bp7.arpa..  This draft defines neither
+   name and assumes no correspondence among their groups or with an IPN
+   node.  IPN discovery does not query another scheme.
 
 2.  Conventions and Definitions
 
@@ -139,632 +138,647 @@ Table of Contents
    BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
    capitals, as shown here.
 
-   This document uses the following terms from [RFC9758]:
+   An ipn URI contains a Fully Qualified Node Number (FQNN) and a
+   Service Number [RFC9758].  The FQNN is the pair (Allocator
+   Identifier, Node Number), written (A,N).  Each component is a 32-bit
+   unsigned integer.  The Service Number identifies a service on the
+   node.  It is not a transport port.
 
-   Allocator Identifier:  A 32-bit unsigned integer that identifies the
-      Allocator that assigned a Node Number (Section 3.2 of [RFC9758]).
+   An _ingress_ is a convergence-layer (CL) endpoint willing to receive
+   bundles for the identified IPN node.  It can be on that node or on a
+   relay that forwards toward it.  One Service Binding (SVCB) resource
+   record set (RRset) can advertise several ingresses.  It does not
+   advertise an individual BP application, a route, or a contact plan.
 
-   Node Number:  A 32-bit unsigned integer that identifies a node in the
-      context of an Allocator (Section 3.3 of [RFC9758]).
+3.  IPN Ingress Discovery
 
-   Fully Qualified Node Number (FQNN):  The pair (Allocator Identifier,
-      Node Number), for example (978879,2) (Section 3.3.1 of [RFC9758]).
+3.1.  IPN SVCB Mapping
 
-   Service Number:  An unsigned integer that identifies a service on a
-      node (Section 3.5 of [RFC9758]).
+   A BP Agent using this procedure MUST first parse and interpret the
+   destination EID according to [RFC9758].  In the two-field text form,
+   the omitted Allocator Identifier is zero (Section 4 of [RFC9758]).
+   In the two-element CBOR scheme-specific part, the first integer
+   encodes both A and N (Section 6.2 of [RFC9758]).
 
-   ipn URI:  A URI in the 'ipn' URI scheme.  It contains an FQNN and a
-      Service Number (Section 3 of [RFC9758]).  An ipn URI used as a BP
-      Endpoint Identifier (EID) is an "ipn EID" (Section 5 of
-      [RFC9758]).
+   The BP Agent MUST NOT perform DNS discovery for Null or LocalNode,
+   even in local DNS.  It tests the interpreted pair, not N alone:
 
-   This document defines the following terms:
+   *  (0,0): ipn:0.0.0 is Null.  If the Service Number is nonzero, the
+      URI is invalid.  Treat it as Null (Section 3.4.1 of [RFC9758]).
 
-   DNS base name:  The DNS name beneath ipn.arpa that represents an FQNN
-      (Section 3.1).
+   *  (0,4294967295): the EID denotes LocalNode.  Section 5.4 of
+      [RFC9758] prohibits publishing LocalNode EIDs in node
+      identification directories, including DNS.
 
-   Discovery binding:  The specification of DNS discovery for one CL.
-      It defines the query names, record types, processing rules, and
-      fallback behavior.  This document specifies the TCPCLv4 binding
-      (Section 3.2).
+   Neither test matches the same N under a nonzero A.  For other EIDs,
+   the BP Agent MUST construct the initial question as follows:
 
-   CL-specific query name:  The name at or beneath the DNS base name
-      that a BP Agent queries first under a discovery binding.  Alias
-      and service targets can be elsewhere.
+   QNAME: _ipn.N.A.bp7.arpa.    QCLASS: IN    QTYPE: SVCB (64)
 
-   ipn.arpa operator:  The entity that provisions and operates the
-      ipn.arpa zone (Section 7.1).
+   Each of N and A MUST be a single unsigned decimal label in ASCII.
+   Use no padding, digit splitting, or leading zeroes; zero is 0.  The
+   initial query name does not include the destination's Service Number.
+   There is no URI host to extract, port prefix to add, or preliminary
+   lookup at the numeric suffix.  No PTR query is needed.
 
-3.  Concept of Operations
+             +=====================+=========================+
+             | Destination ipn URI | Initial QNAME (IN SVCB) |
+             +=====================+=========================+
+             | ipn:978879.2.345    | _ipn.2.978879.bp7.arpa. |
+             +---------------------+-------------------------+
+             | ipn:978879.2.0      | _ipn.2.978879.bp7.arpa. |
+             +---------------------+-------------------------+
+             | ipn:16384.345       | _ipn.16384.0.bp7.arpa.  |
+             +---------------------+-------------------------+
+             | ipn:0.16384.345     | _ipn.16384.0.bp7.arpa.  |
+             +---------------------+-------------------------+
+             | ipn:0.0.0           | No query (Null)         |
+             +---------------------+-------------------------+
+             | ipn:!.345           | No query (LocalNode)    |
+             +---------------------+-------------------------+
 
-   A BP Agent can use DNS discovery alongside configuration and other
-   sources to populate its forwarding information base.
+                  Table 1: Questions Derived from IPN EIDs
 
-3.1.  Discovery Model
+   Equivalent encodings give the same question.  The two URI spellings
+   for node 16384 yield one QNAME, usable only in locally served DNS
+   (Section 4.3).
 
-   Before constructing a DNS name, a BP Agent MUST parse and interpret
-   the destination ipn URI or ipn EID according to [RFC9758].  In the
-   two-field text form, the omitted Allocator Identifier is zero; the
-   DNS name still includes the label 0 (Section 4 of [RFC9758]).  In the
-   two-element CBOR scheme-specific part, the first integer encodes both
-   the Allocator Identifier and the Node Number (Section 6.2 of
-   [RFC9758]).
+    +=======================+=========================================+
+    | Mapping item          | IPN ingress                             |
+    +=======================+=========================================+
+    | Scheme; RR type       | ipn; SVCB (64), not HTTPS (65)          |
+    +-----------------------+-----------------------------------------+
+    | Name prefix           | _ipn on the numeric suffix              |
+    +-----------------------+-----------------------------------------+
+    | Client behavior       | SVCB-reliant; no implicit host or CL    |
+    +-----------------------+-----------------------------------------+
+    | TCPCLv4 indication    | tcpclv4 present and listed in mandatory |
+    +-----------------------+-----------------------------------------+
+    | Expected peer Node ID | Optional bp-node-id per ServiceMode     |
+    |                       | record                                  |
+    +-----------------------+-----------------------------------------+
+    | Automatically         | port, if present                        |
+    | mandatory for TCPCLv4 |                                         |
+    +-----------------------+-----------------------------------------+
+    | Default port          | TCP 4556 for a TCPCLv4 offer only       |
+    +-----------------------+-----------------------------------------+
 
-   For Allocator Identifier A and Node Number N, the DNS base name MUST
-   be:
+                     Table 2: IPN SVCB Mapping Summary
 
-   N.A.ipn.arpa.
+   This summary follows the format of Appendix A of [RFC9461].  As in
+   Section 4.1 of [RFC9461], a client needs an explicit indication of a
+   protocol it supports.
 
-   Each of N and A MUST be represented as a single label containing its
-   unsigned decimal value, using ASCII digits without leading zeroes.
-   Zero is the single digit 0.  Neither label is padded or split.
+3.2.  Resolving the Service
 
-   The Service Number is not part of the DNS base name.  URIs with the
-   same FQNN give the same name, regardless of the Service Number or the
-   encoding of the FQNN (Section 6.4 of [RFC9758]):
+   The BP Agent follows CNAMEs as usual (Section 3 of [RFC9460]).
+   SvcPriority zero selects AliasMode, not a preferred endpoint.  Query
+   the AliasMode TargetName for SVCB as written, without another _ipn
+   prefix.  Apply the alias, loop, and chain-length rules in
+   Section 2.4.2 of [RFC9460] and Section 3.1 of [RFC9460].  If an RRset
+   contains an AliasMode record, ignore its ServiceMode records.
 
-                 +==================+====================+
-                 | ipn URI          | DNS base name      |
-                 +==================+====================+
-                 | ipn:978879.2.345 | 2.978879.ipn.arpa. |
-                 +------------------+--------------------+
-                 | ipn:978879.2.0   | 2.978879.ipn.arpa. |
-                 +------------------+--------------------+
-                 | ipn:16384.345    | 16384.0.ipn.arpa.  |
-                 +------------------+--------------------+
-                 | ipn:0.16384.345  | 16384.0.ipn.arpa.  |
-                 +------------------+--------------------+
+   In AliasMode, TargetName . advises that the service is unavailable.
+   In ServiceMode (positive SvcPriority), . means the record's owner
+   name in the response (Section 2.5 of [RFC9460]).  It does not mean
+   the numeric suffix with the underscore label removed.
 
-                      Table 1: Example DNS Base Names
+   Each ServiceMode record advertises one endpoint with its own target
+   and parameters.  Section 2.2 of [RFC9460] requires rejection of the
+   whole RRset if any record is malformed on the wire.  If recognized
+   parameters are inconsistent, reject the record; Section 2.4.3 of
+   [RFC9460] also permits rejecting that RRset.
 
-   The last two rows are usable in locally served instances, not for
-   public discovery.  The same local scope applies to discovery for
-   Experimental Use Allocator Identifiers (Section 7.2, Section 4.3).
+   For well-formed, self-consistent offers, ignore unknown optional
+   keys.  Skip an offer if a mandatory key or its value is unsupported,
+   or if there is no supported transport.  Continue with the other
+   compatible records (Section 8 of [RFC9460]).
 
-   A BP Agent MUST NOT perform DNS discovery for the Null ipn URI or a
-   LocalNode ipn URI.  Neither identifies a remote destination.  The BP
-   Agent tests the interpreted pair (A,N), not the Node Number alone:
+   Prefer smaller positive SvcPriority values among compatible records.
+   The BP Agent SHOULD randomly shuffle records tied at one priority
+   (Section 2.4.1 of [RFC9460]).  It can try another compatible endpoint
+   if a connection fails.  There is no weight or guaranteed traffic
+   split; the RRset is not an instruction to send multiple copies.
 
-   *  (0,0): ipn:0.0.0 is the Null ipn URI (Section 3.1 of [RFC9758]).
-      A URI with this FQNN and a nonzero Service Number is invalid;
-      Section 3.4.1 of [RFC9758] requires processors to treat it as
-      Null.
+   This EID-derived procedure is SVCB-reliant: without a usable
+   ServiceMode result it supplies no candidate.  The BP Agent MUST NOT
+   substitute addresses at the numeric suffix or a bare AliasMode
+   target, a legacy SRV lookup, or another scheme as fallback for this
+   procedure.  This does not change ordinary TCPCL configuration or SRV
+   use elsewhere.
 
-   *  (0,4294967295): a LocalNode ipn URI identifies a resource on the
-      local node (Section 3.4.2 of [RFC9758]).  Section 5.4 of [RFC9758]
-      prohibits publication of LocalNode ipn EIDs in node identification
-      directories, including DNS.
+3.3.  TCPCLv4 Service Parameter
 
-   Neither special case applies under a nonzero Allocator Identifier.
+   The proposed SvcParamKey tcpclv4 advertises [TCPCL] over TCP at this
+   ServiceMode record's effective TargetName and port.  Its canonical
+   presentation is the standalone key tcpclv4.  An explicitly empty
+   value (tcpclv4="") has the same encoding.  The wire value is exactly
+   zero octets.  A nonempty value is malformed.  The key can appear only
+   once; the presentation and wire rules of Section 2.1 of [RFC9460] and
+   Section 2.2 of [RFC9460] apply.
 
-3.2.  TCPCLv4 Discovery Binding
+   A publisher offering this binding MUST include tcpclv4 and list it in
+   mandatory.  The list can also contain other keys.  A BP Agent MUST
+   require both the marker and its membership in the list to select a
+   record for TCPCLv4.  When mandatory lists tcpclv4, a client that does
+   not recognize the key skips that record.  A bare target, a port
+   number, or an ALPN string alone does not advertise TCPCLv4.
 
-   This document specifies TCPCLv4 [TCPCL] discovery with SRV records
-   [RFC2782] at the following CL-specific query name:
+   For this binding, port is automatically mandatory if present
+   (Section 7.2 of [RFC9460]; Section 8 of [RFC9460]).  The BP Agent
+   uses the specified TCP port in the range 1 through 65535.  It MUST
+   NOT connect to port zero; skip that offer rather than substituting a
+   default.  Only an omitted port selects TCP 4556 (Section 8.1 of
+   [TCPCL]).  Resolve the effective target's A and/or AAAA records.
+   Publishers and clients can use ipv4hint and ipv6hint as optional
+   address hints under Section 7.3 of [RFC9460].  Hints are not peer
+   identities.
 
-   _dtn-bundle._tcp.N.A.ipn.arpa.
+   Open TCP to the selected endpoint and exchange TCPCL Contact Headers.
+   Check the version and negotiate the use of TLS before the rest of
+   session establishment (Section 4 of [TCPCL]).  DNS does not negotiate
+   the session or start TLS before the Contact Headers.
 
-   The BP Agent constructs this name directly from the FQNN.  It needs
-   no preliminary PTR lookup as used in in-addr.arpa or ip6.arpa.
+   A future specification can advertise another CL with an ALPN or a
+   different SvcParam in a separate ServiceMode record at the same
+   owner.  That record must not assert tcpclv4 unless it offers this
+   binding.  The individual QBCL draft [QBCL] (work in progress) instead
+   proposes _qbcl.<hostname> for a known host and CL.  Neither lookup
+   requires the other.  This document defines no TCPCL ALPN or QBCL
+   binding.
 
-   The registered service name for TCP port 4556 is dtn-bundle
-   (Section 8.1 of [TCPCL]).  The BP Agent uses priority and weight to
-   select an SRV record under [RFC2782], then uses its Target and Port.
-   The Port need not be 4556.  A Target of . indicates that the
-   specified service is unavailable at that domain.
+3.4.  Expected Peer Node ID
 
-   Without a usable SRV record, this binding supplies no new candidate.
-   After an unsuccessful SRV lookup, the BP Agent MUST NOT fall back to
-   resolving the DNS base name for addresses and connecting to TCP port
-   4556 as part of this binding.  This exception to the suggested usage
-   in [RFC2782] does not affect other bindings, independently obtained
-   forwarding information, or retained results (Section 3.5,
-   Section 4.1, Section 4.2).
+   The optional bp-node-id SvcParamKey names the peer expected at one
+   ServiceMode record's effective TargetName and port.  It neither
+   selects a CL nor triggers another lookup.  Do not take the ID from an
+   AliasMode record or a different offer.
 
-3.3.  Examples
+   Publish one concrete BP Node ID, not a list or an EID pattern
+   (Section 4.2.5.2 of [RFC9171]).  Its scheme or allocator can differ
+   from the destination's.  The administrative EID is one choice; IPN
+   does not require Service Number zero (Section 5.3 of [RFC9758]).
+   Null and LocalNode MUST NOT be advertised as peer IDs.
 
-   In this deployment, a fictional space agency offers one public
-   ingress service for three destinations.  Its Allocator Identifier,
-   978879, and the identifiers in Section 4.4 come from the Example
-   Range in Section 9.1 of [RFC9758].  The zone excerpts omit routine
-   SOA, NS, and DNSSEC records.
+   The presentation value is one character-string (Section 2.1 of
+   [RFC9460]).  After decoding it, the wire value is the UTF-8 octets
+   [RFC3629] of the URI [RFC3986].  Preserve URI percent escapes; add no
+   inner length or terminator.  Thus bp-node-id="ipn:978879.101.0" has a
+   16-octet value without quotes.  An empty value, invalid UTF-8, or
+   invalid URI syntax is malformed (Section 3.2).  A well-formed URI
+   that the client cannot use as a remote Node ID, including Null or
+   LocalNode, cannot satisfy an identity check.  An unsupported scheme
+   alone is not a wire error.
 
-      +============+===========================+====================+
-      | FQNN       | Destination               | DNS base name      |
-      +============+===========================+====================+
-      | (978879,1) | mission operations center | 1.978879.ipn.arpa. |
-      +------------+---------------------------+--------------------+
-      | (978879,2) | mars-orbiter              | 2.978879.ipn.arpa. |
-      +------------+---------------------------+--------------------+
-      | (978879,3) | lunar-lander              | 3.978879.ipn.arpa. |
-      +------------+---------------------------+--------------------+
+   To require the identity check, include bp-node-id in mandatory, for
+   example mandatory=tcpclv4,bp-node-id.  Only list a key present in the
+   record (Section 8 of [RFC9460]).  When the record or policy requires
+   the advertised check, the BP Agent MUST NOT forward based on that
+   offer unless the check succeeds (Section 5.1.1).  A hostname match is
+   no substitute.  Otherwise, policy can permit hostname authentication
+   without using this parameter.  Omission supplies no expected ID.  A
+   caller that needs one must have an independent trusted expectation or
+   skip the offer.
 
-                       Table 2: Example Destinations
+3.5.  Examples
 
-   The agency chose the destination names independently of the Node
-   Numbers.  Its two ingress relays are separate BP nodes with their own
-   Node IDs.  Both have onward routes to all three destinations through
-   the agency's cislunar and deep-space ground facilities.
-
-   Examples A and B are alternative configurations of the allocator's
-   zone (Section 3.4).  Both use these relay addresses:
+   A fictional space agency operates two ingress relays with onward
+   routes to the mission operations center (node 1), mars-orbiter (node
+   2), and lunar-lander (node 3).  The agency uses one public DNS view;
+   its internal routes and contact arrangements need no DNS overrides.
+   The allocator identifiers here and in Section 4.4 are from the
+   documentation Example Range, not requests for public provisioning.
+   The excerpts use the proposed tcpclv4 and bp-node-id mnemonics and
+   omit SOA, NS, and DNSSEC records.
 
    $ORIGIN space-agency.example.
    $TTL 3600
-
    relay-a IN A    192.0.2.10
    relay-a IN AAAA 2001:db8::10
    relay-b IN A    192.0.2.11
    relay-b IN AAAA 2001:db8::11
 
-                      Figure 1: Relay Address Records
+                     Figure 1: Ingress Relay Addresses
 
-3.3.1.  Example A: Service Records in the Allocator's Zone
+3.5.1.  Direct ServiceMode Records
 
-   The allocator's zone contains the SRV records for each destination:
-
-   $ORIGIN 978879.ipn.arpa.
+   $ORIGIN 978879.bp7.arpa.
    $TTL 3600
+   ; ipn:978879.2.345 -- mars-orbiter, via either relay
+   _ipn.2 IN SVCB 1 relay-a.space-agency.example. (
+                      mandatory=tcpclv4 tcpclv4
+                      bp-node-id="ipn:978879.101.0" )
+   _ipn.2 IN SVCB 1 relay-b.space-agency.example. (
+                      mandatory=tcpclv4 tcpclv4 port=4556
+                      bp-node-id="ipn:978879.102.0" )
 
-   _dtn-bundle._tcp.1 IN SRV 10 1 4556 relay-a.space-agency.example.
-   _dtn-bundle._tcp.1 IN SRV 10 1 4556 relay-b.space-agency.example.
+   For ipn:978879.2.345, the BP Agent queries _ipn.2.978879.bp7.arpa.
+   for SVCB.  Both records offer TCP port 4556, one by default and one
+   explicitly.  If the BP Agent selects relay-a, it can connect to
+   [2001:db8::10]:4556 or 192.0.2.10:4556 (Figure 1).  The relay
+   forwards under agency policy.  A successful connection does not show
+   that the spacecraft is currently reachable.
 
-   _dtn-bundle._tcp.2 IN SRV 10 1 4556 relay-a.space-agency.example.
-   _dtn-bundle._tcp.2 IN SRV 10 1 4556 relay-b.space-agency.example.
+3.5.2.  Shared Ingress via CNAME or AliasMode
 
-   _dtn-bundle._tcp.3 IN SRV 10 1 4556 relay-a.space-agency.example.
-   _dtn-bundle._tcp.3 IN SRV 10 1 4556 relay-b.space-agency.example.
+   As an alternative to direct publication, the agency places a CNAME at
+   each complete service owner.  A CNAME at the numeric parent would not
+   redirect its children (Section 3.6.2 of [RFC1034]).  A CNAME and an
+   SVCB RRset cannot coexist at the same owner.
 
-   For a bundle destined for ipn:978879.2.345, the BP Agent queries for
-   SRV at _dtn-bundle._tcp.2.978879.ipn.arpa. and orders the two relay
-   candidates according to [RFC2782].  If it selects relay-a.space-
-   agency.example., it resolves that target and attempts a TCPCLv4
-   connection to [2001:db8::10]:4556 or 192.0.2.10:4556.  If it cannot
-   reach that relay, it can try the other.  The BP Agent transfers the
-   bundle over a session that its policy accepts (Section 5.1).
-
-3.3.2.  Example B: Service Lookup Redirected through a CNAME
-
-   Instead of publishing an SRV RRset at each service name, the agency
-   makes each name an alias for the same SRV owner:
-
-   $ORIGIN 978879.ipn.arpa.
+   $ORIGIN 978879.bp7.arpa.
    $TTL 3600
+   ; ipn:978879.1.345 -- mission operations center
+   _ipn.1 IN CNAME ipn-ingress.space-agency.example.
+   ; ipn:978879.2.345 -- mars-orbiter
+   _ipn.2 IN CNAME ipn-ingress.space-agency.example.
+   ; ipn:978879.3.345 -- lunar-lander
+   _ipn.3 IN CNAME ipn-ingress.space-agency.example.
 
-   _dtn-bundle._tcp.1 IN CNAME (
-       _dtn-bundle._tcp.ingress.space-agency.example. )
-   _dtn-bundle._tcp.2 IN CNAME (
-       _dtn-bundle._tcp.ingress.space-agency.example. )
-   _dtn-bundle._tcp.3 IN CNAME (
-       _dtn-bundle._tcp.ingress.space-agency.example. )
-
-   The agency publishes the shared SRV RRset in its own zone:
+   The resolver follows the CNAME to the shared RRset.  The agency can
+   change relay selection for all three destinations in one place:
 
    $ORIGIN space-agency.example.
    $TTL 3600
+   ipn-ingress IN SVCB 1 relay-a ( mandatory=tcpclv4 tcpclv4
+       bp-node-id="ipn:978879.101.0" )
+   ipn-ingress IN SVCB 1 relay-b ( mandatory=tcpclv4 tcpclv4
+       bp-node-id="ipn:978879.102.0" )
 
-   _dtn-bundle._tcp.ingress IN SRV (
-       10 1 4556 relay-a.space-agency.example. )
-   _dtn-bundle._tcp.ingress IN SRV (
-       10 1 4556 relay-b.space-agency.example. )
+   Instead of the CNAME for node 2, the agency can use this AliasMode
+   record.  The next SVCB question is for ipn-ingress.space-
+   agency.example. and returns the same relay pair on TCP 4556.
 
-   The BP Agent sends the same query as in Example A.  DNS resolution
-   follows the CNAME to the shared SRV RRset.  The agency can now change
-   the relay selection for all three destinations in one place.
-
-3.3.3.  Shared Ingress Behavior
-
-   Equal SRV priorities and weights give roughly balanced relay
-   selection across connection attempts ([RFC2782]).  They neither
-   guarantee equal traffic volume nor indicate current relay load.
-
-   The three destinations share relay endpoints, not identities.  Each
-   bundle keeps its destination EID.  After accepting it, the relay uses
-   the agency's routes and contact arrangements.  A connection to the
-   relay does not imply that a spacecraft is currently reachable.
-
-   The agency uses one public DNS view and needs no internal DNS
-   overrides.  Its records expose the advertised FQNNs, their
-   association with the ingress service, and the relay addresses, but
-   not the internal routes or contacts (Section 5.4).
-
-3.4.  DNS Constraints
-
-   A CNAME redirects only its owner name (Section 3.6.2 of [RFC1034]).
-   In Example B the CNAME is at the full service name.  A CNAME at
-   2.978879.ipn.arpa. would not redirect the SRV lookup.  A CNAME record
-   and an SRV RRset cannot coexist at the same owner name.
-
-   The SRV lookup can follow a CNAME or DNAME.  In contrast, an SRV
-   Target other than . must have address records at that name, without
-   CNAME or DNAME redirection ([RFC2782]; Section 5.1 of [RFC6672]).
-
-3.5.  Other Convergence Layers
-
-   Other CLs can define bindings that use the same DNS base name.  For
-   SVCB, [RFC9460] and the applicable binding govern AliasMode,
-   ServiceMode, parameter compatibility, endpoint selection, and
-   fallback.  SRV rules do not carry over: in ServiceMode, an SVCB
-   TargetName of . denotes the record's owner name in the response, not
-   service unavailability (Section 2.5.2 of [RFC9460]).
-
-   A BP Agent need not query for every CL it supports.  This document
-   specifies no order in which to try them.
+   $ORIGIN 978879.bp7.arpa.
+   $TTL 3600
+   ; ipn:978879.2.345 -- alternative to the CNAME
+   _ipn.2 IN SVCB 0 ipn-ingress.space-agency.example.
 
 4.  Operational Considerations
 
 4.1.  Discovery Results and Failures
 
-   Discovery succeeds when a BP Agent obtains usable connection
-   information.  A valid DNS answer need not contain a usable candidate:
-   the discovery binding and the record-type specification determine
-   compatibility and candidate selection (Section 3.2, Section 3.5).  A
-   candidate is an endpoint at the destination or at a relay.  Discovery
-   does not guarantee current reachability, acceptance of a session or
-   bundle, or eventual delivery.
+   A negative answer concerns the name at the end of any alias chain
+   (Section 2 of [RFC2308]).  NXDOMAIN means that name does not exist.
+   NODATA means the lookup found no RRset of the requested type for that
+   name (response code NOERROR).  A positive SVCB answer can contain
+   offers that the BP Agent cannot use.  A timeout, SERVFAIL, or
+   validation failure does not establish that the service is absent
+   (Section 5.2.1).
 
-   Negative answers concern the name at the end of any alias chain
-   (Section 2 of [RFC2308]):
-
-   NXDOMAIN:  That name does not exist.
-
-   NODATA:  That name exists, but has no RRset of the requested type.
-      The response code is NOERROR; the answer can still contain
-      aliases.
-
-   A SERVFAIL response, a timeout, or another resolution failure gives
-   no answer about service availability.  None of these outcomes makes
-   the FQNN invalid.  Absence of one CL's records does not rule out
-   another CL's service.
-
-   An unsuccessful lookup does not invalidate independently obtained
-   forwarding information or require deletion of a bundle.  The BP
-   Agent's existing policies govern retries and route precedence.
+   None of these outcomes invalidates the EID or requires bundle
+   deletion.  Independent forwarding information, such as static routes
+   and known CL contacts, remains usable under the BP Agent's policy.
+   Discovery does not guarantee acceptance or eventual delivery.  The
+   bundle retains its original destination EID when sent to a relay.
 
 4.2.  Caching and Operation During Disruption
 
-   Resolvers cache positive answers ([RFC1034]), negative answers
-   ([RFC2308]), and resolution failures ([RFC9520]).  A negative answer
-   to a refresh is a completed lookup, not a resolution failure.
+   Resolvers cache positive and negative answers and resolution failures
+   ([RFC1034]; [RFC2308]; [RFC9520]).  A negative answer to a refresh is
+   a completed lookup, not a timeout.  For a retained candidate, the
+   earliest expiry among the alias, SVCB, and address RRsets actually
+   used limits its freshness.  Copying it into a forwarding table does
+   not refresh it.  TTL expiry does not require closing an established
+   CL session or deleting a bundle.
 
-   A BP Agent need not repeat discovery for each bundle.  For a retained
-   candidate, the first TTL to expire among the RRsets used to obtain it
-   limits its freshness.  These can include alias, service, and address
-   RRsets.  Copying the candidate into a forwarding table does not
-   refresh it.  TTL expiry does not require closing an established CL
-   session or deleting a bundle; refreshed data informs later
-   connections.
-
-   If the BP Agent cannot refresh an expired result, explicit
-   operational policy governs its continued use.  Endpoints, aliases, or
-   administrative control may have changed.  This differs from a
-   resolver serving stale DNS data under [RFC8767].
-
-   TTL expiry also differs from signature expiry.  DNSSEC validation
-   checks the RRSIG validity period (Section 5.3.1 of [RFC4035]); the
-   signature expiration time limits the TTL of authenticated data
-   (Section 5.3.3 of [RFC4035]).  Retaining a candidate does not extend
-   that validity period (Section 5.2.1).
+   If refresh fails during disruption, explicit policy governs continued
+   use of an expired result.  Endpoints or administrative control may
+   have changed.  This differs from a resolver serving stale DNS data
+   under [RFC8767].  A signature has its own validity period, which also
+   limits the TTL of authenticated data (Section 5.3.1 of [RFC4035];
+   Section 5.3.3 of [RFC4035]).  Retention does not extend that period.
 
 4.3.  Locally Served Namespaces
 
-   Local discovery under 0.ipn.arpa. or an Experimental Use allocator
-   subtree (Section 7.2) requires explicit DNS configuration.  A
-   resolver can serve the local zone itself or send queries to a
-   configured server for that subtree.  This document requests neither
-   automatic resolver behavior nor additions to the IANA "Locally-Served
-   DNS Zones" registry [RFC6303].
+   Local discovery for allocator zero or an Experimental Use Allocator
+   Identifier (Section 7.2) requires explicit DNS configuration.  A
+   resolver can serve the subtree locally or send queries to a
+   configured server.  This draft requests neither automatic resolver
+   behavior nor additions to the IANA "Locally-Served DNS Zones"
+   registry [RFC6303].
 
-   The signed public hierarchy can authenticate the absence of a name in
-   public DNS, but not a conflicting local answer.  A validator can
-   authenticate a signed local zone with a configured local trust anchor
-   (Section 7 of [RFC6303]; for nested anchors, see Section 5.10 of
-   [RFC6840]).  The trust configuration belongs where validation takes
-   place: at the trusted resolver (Section 5.2.1) or at a BP Agent that
-   validates independently.
+   The signed public hierarchy can authenticate the absence of a public
+   name, not a conflicting local answer.  A validator can authenticate a
+   signed local zone with a configured local trust anchor (Section 7 of
+   [RFC6303]; Section 5.10 of [RFC6840]).  Configure trust where
+   validation occurs, including at an independently validating BP Agent.
+   Explicit policy can accept unsigned local data; that is not
+   successful DNSSEC validation.
 
-   A deployment can accept unsigned local data under explicit policy;
-   that is not successful DNSSEC validation.  Administrators should
-   scope local resolution and trust settings to the relevant subtrees,
-   not to all of ipn.arpa.  Queries should stay within that scope even
-   when local resolution fails.  Public fallback cannot supply the local
-   data and can disclose the queried identifiers ([RFC6303];
-   Section 5.4).
+   Scope local trust and resolution to the relevant subtree, not all of
+   bp7.arpa.  Keep queries within that scope even if local resolution
+   fails.  Public fallback cannot supply local data and can disclose the
+   queried identifiers ([RFC6303]; Section 5.3).  Partition DNS caches
+   by local network or flush them on network changes (Section 12 of
+   [RFC9460]).  A retained local candidate is usable only in the DNS
+   view and trust context that produced it.
 
 4.4.  Managing Allocator Ranges
 
-   An Allocator can hold a range of Allocator Identifiers (Section 3.2.1
-   of [RFC9758]).  Each identifier has a separate name under ipn.arpa.;
-   DNS has no numeric-range syntax.  An agency that wants to keep
-   discovery records in its existing zone can request one parent-side
-   DNAME per identifier (Section 7.3.2).
+   Each identifier in an allocator range has its own name beneath
+   bp7.arpa.  (Section 3.2.1 of [RFC9758]).  In this example, the agency
+   requests one parent-side DNAME per identifier to keep both subtrees
+   in its existing zone (Section 7.3.2):
 
-   For example, the agency in Section 3.3 also holds identifiers 974848
-   and 974849.  The ipn.arpa. operator publishes:
-
-   $ORIGIN ipn.arpa.
+   $ORIGIN bp7.arpa.
    $TTL 3600
    974848 IN DNAME 974848.space-agency.example.
    974849 IN DNAME 974849.space-agency.example.
 
-   The agency publishes both sets of records in its existing space-
-   agency.example. zone.  Neither DNAME target needs to be a zone cut.
-   The relay names below are relative to the agency's zone (Figure 1).
+   Neither target needs to be a zone cut.  Relay names are relative to
+   the agency's zone.  Here relay-a also listens on TCP port 4557.
 
    $ORIGIN space-agency.example.
    $TTL 3600
    ; ipn:974848.2.345
-   _dtn-bundle._tcp.2.974848 IN SRV 10 1 4556 relay-a
-   _dtn-bundle._tcp.2.974848 IN SRV 10 1 4556 relay-b
+   _ipn.2.974848 IN SVCB 1 relay-a ( mandatory=tcpclv4 tcpclv4
+       port=4557 bp-node-id="ipn:978879.101.0" )
+   _ipn.2.974848 IN SVCB 2 relay-b ( mandatory=tcpclv4 tcpclv4
+       bp-node-id="ipn:978879.102.0" )
    ; ipn:974849.2.345
-   _dtn-bundle._tcp.2.974849 IN SRV 10 1 4556 relay-a
-   _dtn-bundle._tcp.2.974849 IN SRV 10 1 4556 relay-b
+   _ipn.2.974849 IN SVCB 1 relay-b ( mandatory=tcpclv4 tcpclv4
+       bp-node-id="ipn:978879.102.0" )
+   _ipn.2.974849 IN SVCB 2 relay-a ( mandatory=tcpclv4 tcpclv4
+       bp-node-id="ipn:978879.101.0" )
 
-   For ipn:974848.2.345, the BP Agent queries for SRV at _dtn-
-   bundle._tcp.2.974848.ipn.arpa.  (Section 3.2).  DNS substitutes
-   974848.space-agency.example. for the matching suffix and continues
-   the lookup at _dtn-bundle._tcp.2.974848.space-agency.example..  A
-   DNAME redirects descendants of its owner; it does not redirect the
-   owner itself ([RFC6672]).
+   For ipn:974848.2.345, DNS redirects _ipn.2.974848.bp7.arpa. to
+   _ipn.2.974848.space-agency.example..  Its preferred offer leads to
+   relay-a.space-agency.example. on TCP 4557 (Figure 1).  DNAME
+   redirects descendants, not its owner [RFC6672].  Distinct target
+   names keep the two node-2 service owners distinct.
 
-   Distinct target names keep node 2 in each allocator space distinct,
-   even though both use the same relays.  Using the allocator number as
-   a label is a convenience.  If both DNAMEs had the same target, both
-   queries would reach the same SRV owner.
-
-   Tools such as BIND's $GENERATE directive [BIND-ARM] can abbreviate
-   repetitive zone-file entries.  They produce ordinary DNS records.
+   DNS has no numeric-range syntax.  Tools such as BIND's $GENERATE
+   directive [BIND-ARM] produce ordinary records.
 
 5.  Security Considerations
 
-5.1.  Authentication and Forwarding Policy
+5.1.  Ingress Selection and Peer Authentication
 
-   DNSSEC authenticates DNS data (Section 5.2), not the live session
-   peer.  The CL specification and configured security policy govern
-   peer authentication (Section 5.3).
+   Before forwarding, the BP Agent MUST verify that the selected ingress
+   is authorized for the original IPN destination (Section 12 of
+   [RFC9460]).  An alias changes where to look, not the service being
+   authenticated (Section 2.3 of [RFC9460]).  The BP Agent also checks
+   that the live peer meets the CL's authentication requirements and
+   configured policy.
 
-   A BP Agent uses DNS-derived forwarding information according to its
-   configured forwarding policy.  That policy may permit automatic use
-   of authenticated discovery mappings, subject to the security
-   requirements of the applicable CL.
+   Under configured forwarding policy, a validated discovery chain can
+   bind the original FQNN to a specific ingress.  Independent trusted
+   configuration can establish the same binding.  A certificate matching
+   a host name or Node ID learned solely from untrusted DNS does not
+   establish authority for the destination.  Conversely, authenticating
+   the DNS data does not authenticate the peer.
+
+5.1.1.  TCPCLv4 Peer Identity
+
+   In Section 3.5, the validated offer for relay-a binds destination
+   ipn:978879.2.345 to the expected peer Node ID ipn:978879.101.0.  To
+   use that binding, the BP Agent MUST perform both checks:
+
+   1.  Compare the Node ID in the peer's SESS_INIT with bp-node-id in
+       the selected record using the URI comparison rules in
+       Section 4.4.1 of [TCPCL].  For IPN, compare all three decoded
+       components, including the Service Number (Section 6.4 of
+       [RFC9758]).
+
+   2.  Authenticate the Node ID from SESS_INIT against the peer's
+       certificate under Section 4.4.4.3 of [TCPCL].  The DNS value does
+       not replace SESS_INIT as the certificate reference identifier.
+
+   A missing or different peer Node ID fails the first check even if the
+   certificate authenticates another ID.  If TCPCL permits the session
+   to continue with an unexpected ID, associate it with the ID received,
+   not the one expected (Section 4.6 of [TCPCL]).  A required TCPCL
+   certificate check that fails still terminates the session.
+
+   When policy calls for network-level authentication, the authorized
+   relay hostname supplies the DNS-ID reference identifier
+   (Section 4.4.4.2 of [TCPCL]).  In this example, TLS server_name, if
+   sent, names relay-a.space-agency.example, not the underscored query
+   name (Section 4.4.3 of [TCPCL]).  An alias or address change does not
+   by itself change the expected Node ID or hostname.  Retrying another
+   offer does not relax TLS or peer checks.
 
 5.2.  DNSSEC
 
-   Forged discovery information can redirect connection attempts and
-   bundle transfers to an endpoint an attacker selects.  DNSSEC
-   [RFC9364] provides data origin authentication and integrity, not a
-   guarantee of service availability (see also Section 7.1 of [RFC6116]
-   on ENUM).
+   Forged discovery data can redirect connections and bundle transfers.
+   DNSSEC [RFC9364] authenticates data origin and integrity, not service
+   availability (see also Section 7.1 of [RFC6116] on ENUM).
 
-   Operators publishing discovery data for this mechanism in the public
-   DNS SHOULD provide DNSSEC authentication of that data, including the
-   necessary chain of trust.  This includes every RRset used for
-   discovery, even outside ipn.arpa: aliases and redirections (CNAME,
-   DNAME, or SVCB AliasMode), service and connection parameters (such as
-   SRV or SVCB ServiceMode), and addresses.
-
-   Signing ipn.arpa (Section 7.1) does not authenticate data in
-   delegated zones or external target namespaces.  Likewise, validating
-   a service RRset does not authenticate address RRsets supplied with
-   it.  A CNAME synthesized from a validated DNAME needs no signature of
-   its own.  The validator checks the substitution (Section 5.3.1 of
-   [RFC6672]).
+   Operators publishing public discovery data SHOULD provide DNSSEC
+   authentication of that data, including its chain of trust.  This
+   covers every RRset used: CNAME, DNAME, SVCB (in either mode), and
+   addresses, including data outside bp7.arpa.  Signing the parent does
+   not authenticate child or external zones.  Validating SVCB does not
+   authenticate accompanying address RRsets.  A CNAME synthesized from a
+   validated DNAME needs no signature of its own; the validator checks
+   the substitution (Section 5.3.1 of [RFC6672]).
 
 5.2.1.  Validation by BP Agents
 
-   BP Agents using public DNS discovery SHOULD use DNSSEC validation,
-   either locally or through a trusted validating resolver.  When a BP
-   Agent relies on validation by another resolver, the resolver and the
-   channel to it need to satisfy the trust requirements of Section 4.9.3
-   of [RFC4035].
+   BP Agents using public discovery SHOULD use DNSSEC validation, either
+   locally or through a trusted validating resolver.  The resolver and
+   the channel to it need to meet Section 4.9.3 of [RFC4035] when the BP
+   Agent relies on that resolver for validation.
 
    Section 4.3 of [RFC4035] distinguishes secure, insecure, bogus, and
-   indeterminate RRsets.  Insecure means the validator has established
-   that no chain of trust reaches the RRset from any configured trust
-   anchor, for example through proof of an unsigned delegation.  An
-   insecure RRset can still have signatures.  Missing signatures where a
-   secure chain requires them can make the result bogus.  If the
-   validator cannot determine whether to expect signatures, the status
-   is indeterminate.
+   indeterminate RRsets.  An insecure result means the validator has
+   established that no chain reaches the RRset from any configured trust
+   anchor, for example at a proven unsigned delegation.  Signatures can
+   still be present.  Missing required signatures can make a result
+   bogus.  Indeterminate means the validator cannot tell whether to
+   expect signatures.
 
-   A BP Agent may not know the resolver's validation result.  A missing
-   authentication indication does not establish that an RRset is
-   insecure.  The BP Agent's configured policy governs acceptance of
-   insecure results and results whose status it does not know.
+   A missing authentication indication does not tell the BP Agent which
+   state applies.  Configured policy governs acceptance of insecure data
+   and results whose status is unknown to the application, subject to
+   Section 5.1.  A known validation failure is a failure of that
+   discovery path; it is not a reason to accept the same data without
+   validation.  A BP Agent can retrieve data for independent validation.
+   Section 4.3 addresses local trust.
 
-   A known validation failure is a failure of that discovery path
-   (Section 4.1).  It should not trigger automatic acceptance of the
-   same data through an unvalidated path.  The BP Agent can still
-   retrieve DNSSEC data for independent validation.  For local trust
-   configuration, see Section 4.3.
+5.3.  Privacy and Resource Consumption
 
-5.3.  Convergence-Layer Peer Identity
-
-   For TCPCLv4, Section 4.4 of [TCPCL] specifies session security.  In
-   Example A (Section 3.3), three identifiers have different roles:
-
-   *  _dtn-bundle._tcp.2.978879.ipn.arpa. is the SRV query name.  It
-      comes from the destination FQNN.
-
-   *  If the BP Agent selects relay-a.space-agency.example., it resolves
-      that SRV Target to establish the TCP connection.  When policy
-      calls for network-level authentication, that host name is the DNS-
-      ID reference identifier (Section 4.4.4.2 of [TCPCL]).  If the TLS
-      client sends the server_name extension, it uses the relay host
-      name, not the query name (Section 4.4.3 of [TCPCL]).
-
-   *  The relay can supply its own Node ID in SESS_INIT.  The DNS-ID
-      check does not authenticate that Node ID, and discovery supplies
-      no expected peer Node ID.  Section 4.6 of [TCPCL] specifies how to
-      handle absent, unexpected, or unauthenticated peer Node IDs.
-
-   The bundle's destination EID remains ipn:978879.2.345.
-
-5.4.  Privacy
-
-   Public records can associate destination identifiers with services,
-   relays, and addresses (Section 3.3.3).  Queries can reveal to
-   resolvers and other observers which destinations a BP Agent tries to
-   reach and when.  DNSSEC does not provide confidentiality.  [RFC9076]
-   discusses resolver selection and encrypted DNS transports;
-   Section 4.3 covers containment of local queries.
-
-5.5.  Resource Consumption
+   Public records link destinations to ingress addresses and, when bp-
+   node-id is present, to a relay's BP identity.  They need not expose
+   onward routes or contacts (Section 3.5).  Queries can reveal which
+   destinations a BP Agent tries to reach and when.  DNSSEC does not
+   provide confidentiality [RFC9076].
 
    Traffic for many distinct FQNNs can consume resolver, memory, and
    connection resources.  Implementations SHOULD bound outstanding
-   discovery work, retained discovery state, and connection attempts,
-   for example with resolver, queue, and connection limits.
+   discovery work, retained discovery state, and connection attempts.
 
 6.  IAB Considerations
 
-   This document requests IAB approval for ipn.arpa as an infrastructure
-   namespace under Section 3 of [RFC3172].  The two 32-bit components of
-   an FQNN, the Allocator Identifier and Node Number, determine the DNS
-   base name for discovery (Section 3.1).  The precedent is e164.arpa:
-   an ENUM client derives a name from an E.164 telephone number and
-   queries it for NAPTR records [RFC6116].
+   This document requests IAB approval under Section 3 of [RFC3172] for
+   bp7.arpa. as an infrastructure namespace for DNS discovery using BPv7
+   identifiers under a shared allocator hierarchy.  This draft defines
+   its IPN mapping (Section 3.1).  The precedent is e164.arpa, where
+   ENUM derives DNS names from E.164 numbers [RFC6116].
 
 7.  IANA Considerations
 
-7.1.  Creation of ipn.arpa
+7.1.  Creation of bp7.arpa
 
    Following IAB approval under Section 3 of [RFC3172], IANA is
-   requested to add ipn.arpa to the arpa domain for names derived from
-   FQNNs (Section 3.1).
+   requested to create bp7.arpa. in arpa. and add it to the .ARPA Zone
+   Management listing.  Its usage is DNS discovery for BPv7 identifiers
+   under the shared allocator hierarchy; the reference is this document.
 
    IANA is requested to arrange ongoing administration, including
    request processing (Section 7.3), as approved by the IAB.  The
-   ipn.arpa operator provisions and operates the zone; IANA need not
-   operate the authoritative servers itself.
-
-   The ipn.arpa operator MUST sign the public ipn.arpa zone using DNSSEC
-   and maintain a chain of trust through the arpa zone.  For the
-   recommendation to operators of delegated zones and other namespaces,
-   see Section 5.2.
+   bp7.arpa operator provisions and operates the zone; IANA need not
+   operate the authoritative servers itself.  The operator MUST sign the
+   public bp7.arpa zone with DNSSEC and maintain a chain of trust
+   through arpa..  For the recommendation to other operators, see
+   Section 5.2.
 
 7.2.  Publication Restrictions
 
-   This document excludes two sets of names from public DNS discovery.
-   The restrictions do not change any allocation or its Bundle Protocol
-   semantics under [RFC9758].  At or beneath each restricted name, they
-   cover discovery records, NS delegations to servers that publish such
-   records, and CNAME or DNAME redirections that expose discovery data
-   elsewhere in the global DNS.
+   A populated 0.bp7.arpa. subtree MUST NOT be published in the public
+   bp7.arpa hierarchy.  The same prohibition applies to each allocator
+   subtree for an Experimental Use Allocator Identifier.  It covers
+   records at or beneath the allocator name, NS delegations, and
+   redirections (including CNAME, DNAME, and SVCB AliasMode) that would
+   expose discovery data.  The public zone omits these names.  Queries
+   receive ordinary negative answers with normal DNSSEC processing.
+   This draft does not request an insecure delegation like that for
+   home.arpa (Section 6.2 of [RFC8375]; Section 7 of [RFC8375]).
 
-   The public ipn.arpa zone omits these allocator names and their
-   descendants.  Queries for them receive ordinary DNS negative answers
-   with normal DNSSEC processing.  For home.arpa, an insecure public
-   delegation accommodates validators without local trust configuration
-   (Section 6.2 of [RFC8375]; Section 7 of [RFC8375]); this document
-   requests no such delegation.  See Section 4.3 for local resolution
-   and trust configuration.
+   These are discovery restrictions, not changes to [RFC9758] or to any
+   allocation.  Local DNS MAY serve the following subtrees within the
+   intended scope (Section 4.3):
 
-7.2.1.  Allocator Identifier Zero
+   *  Zero is the Default Allocator.  The restriction covers assigned
+      Node Numbers, Private Use Node Numbers 1 through 16383, and Node
+      Numbers 2097152 through 268435455 reserved for Private or
+      Experimental Use (Section 9.2 of [RFC9758]; Section 3.2.1 of
+      [RFC7116]).  Public support would need procedures for existing
+      node allocations, private ranges, and local data.  Local service
+      is analogous to reverse zones for [RFC1918] addresses (Section 4.1
+      of [RFC6303]).
 
-   Allocator Identifier zero denotes the Default Allocator
-   (Section 3.2.2 of [RFC9758]).  Public DNS discovery for its FQNNs is
-   outside this document's scope.  A populated 0.ipn.arpa. zone MUST NOT
-   be published in the public ipn.arpa hierarchy.  Local resolvers or
-   servers MAY serve it authoritatively, as with the reverse zones for
-   [RFC1918] private address space (Section 4.1 of [RFC6303]).
-
-   The restriction covers assigned Node Numbers as well as Private Use
-   Node Numbers 1 through 16383 (Section 3.4.3 of [RFC9758]) and Node
-   Numbers 2097152 through 268435455 reserved for Private or
-   Experimental Use (Section 3.2.1 of [RFC7116]; Section 9.2 of
-   [RFC9758]).  Public support would require administration and
-   delegation procedures for existing assignments and a way to handle
-   private ranges and locally served data.
-
-   Note to the Working Group (to be removed before publication as an
-   RFC): The working group can reconsider public DNS support for
-   Allocator Identifier zero if it chooses to take on that scope.
-
-7.2.2.  Experimental Use Allocator Identifiers
-
-   Section 9.1 of [RFC9758] designates Allocator Identifiers 1073741824
-   through 2147483647 (0x40000000 through 0x7FFFFFFF) as Experimental
-   Use.  Independent experiments can reuse these identifiers
-   (Section 4.2 of [RFC8126]), so no single public mapping can represent
-   them all.
-
-   For each Experimental Use Allocator Identifier A, a populated subtree
-   beneath A.ipn.arpa.  MUST NOT be published in the public ipn.arpa
-   hierarchy.  Local DNS resolvers or servers MAY serve names beneath
-   A.ipn.arpa. within the scope of an experiment.
+   *  Experimental Use Allocator Identifiers are 1073741824 through
+      2147483647 inclusive (0x40000000 through 0x7FFFFFFF; Section 9.1
+      of [RFC9758]).  Independent experiments can reuse them
+      (Section 4.2 of [RFC8126]); no one public mapping represents them
+      all.
 
 7.3.  Allocator DNS Provisioning
 
-   IANA and the ipn.arpa operator are requested to maintain a procedure
-   that links each provisioning request for A.ipn.arpa. to the entry for
-   Allocator Identifier A in the "'ipn' Scheme URI Allocator
-   Identifiers" registry (Section 9.1 of [RFC9758]).  They determine the
-   request interface, storage format, and presentation of provisioning
-   information.
-
-   A requester can seek DNS provisioning at assignment or later.  An
-   allocator assignment remains valid and usable without a DNS entry.
-   Only Allocator Identifiers assigned for operational use are eligible
-   for public provisioning.  This excludes Allocator Identifier zero
-   (Section 7.2.1), Experimental Use Allocator Identifiers
-   (Section 7.2.2), unassigned or reserved identifiers, and the Example
-   Range, 974848 through 978943 (Section 9.1 of [RFC9758]).
-
-   The allocator's authorized DNS administrators manage node-level
-   records and further delegations.  Neither IANA nor the ipn.arpa
-   operator needs to provision individual Node Numbers.
+   IANA and the bp7.arpa operator are requested to maintain a procedure
+   that links each request for A.bp7.arpa. to A's entry in the "'ipn'
+   Scheme URI Allocator Identifiers" registry (Section 9.1 of
+   [RFC9758]).  They determine the interface, storage format, and
+   presentation.  DNS provisioning is optional at assignment or later.
+   An assignment remains valid without it.  Only identifiers assigned
+   for operational use are eligible for public provisioning.  The
+   exclusions in Section 7.2 apply.  Unassigned or reserved identifiers
+   and the Example Range (974848 through 978943) also do not qualify.
 
 7.3.1.  Request Authorization
 
    Requests to create, update, or remove NS, DNAME, or DS records for an
    eligible Allocator Identifier are subject to the same administrative
    authority and requester-verification procedures that IANA applies to
-   changes to the corresponding entry in the "'ipn' Scheme URI Allocator
-   Identifiers" registry.  DNS provisioning changes do not themselves
-   require a new review of the numeric allocation.  The same procedures
-   apply to a conversion between NS delegation and DNAME redirection.
+   changes to the corresponding allocator registry entry.  This includes
+   conversion between NS delegation and DNAME redirection.  DNS changes
+   do not require a new review of the numeric allocation.
 
 7.3.2.  Provisioning Alternatives
 
-   A requester chooses one parent-zone configuration for A.ipn.arpa.:
+   One request can cover several identifiers in the requester's
+   allocation.  For each identifier the requester specifies one parent
+   configuration:
 
-   NS delegation:  The requester supplies the domain names of the
-      authoritative nameservers, any addresses needed for glue, and any
-      DS records (Section 7.3.3).
+   NS delegation:  The requester supplies the names of the authoritative
+      servers, addresses needed for glue, and any DS records
+      (Section 7.3.3).
 
    DNAME redirection:  The requester supplies the fully qualified target
-      domain name (Section 4.4).
+      name (Section 4.4).
 
-   A parent-side DNAME cannot coexist with a delegation NS RRset or its
-   DS records at the same name (Section 2.3 of [RFC6672]).
+   A parent-side DNAME cannot coexist with delegation NS or DS records
+   at the same name (Section 2.3 of [RFC6672]).
 
-   One request can cover several identifiers in the requester's
-   allocation.  It specifies the configuration for each identifier; each
-   allocator name has its own parent-zone records.
+   The allocator's authorized DNS administrators manage discovery
+   records and further delegations.  Neither IANA nor the bp7.arpa
+   operator provisions individual Node Numbers under these procedures.
+   The operator checks requests under its published technical
+   procedures.  IANA's requirements for delegations [IANA-NS-REQS]
+   provide background for NS requests; [RFC6672] applies to DNAME
+   redirection.
 
 7.3.3.  DS Records for Delegated Allocator Zones
 
-   The ipn.arpa operator MUST support authenticated requests to add,
-   update, and remove DS records for delegated allocator zones.
-   Section 7.3.1 applies to these requests.  The child-zone operator
-   coordinates signing-key changes that affect a parent DS record with
-   updates to that record.  Support for DS does not require every
-   delegated zone to be signed.
+   The bp7.arpa operator MUST support authenticated requests to add,
+   update, and remove DS records for delegated allocator zones under
+   Section 7.3.1.  The child operator coordinates signing-key changes
+   with any necessary parent DS updates.  This support does not require
+   every delegated zone to be signed.
 
-   DS records apply to NS delegations, not parent-side DNAMEs.  The
-   ipn.arpa operator signs a DNAME as data in ipn.arpa.  Authentication
-   of data at its target depends on the target namespace's own chain of
+   DS management applies to NS delegations, not parent-side DNAMEs.  The
+   bp7.arpa operator signs a DNAME as data in its own zone.
+   Authentication at the target depends on that namespace's chain of
    trust.
 
-7.3.4.  Request Validation and Allocation Review
+7.4.  Underscored DNS Node Name
 
-   Section 9.1 of [RFC9758] governs numeric assignments, including
-   Expert Review.  The ipn.arpa operator checks DNS provisioning
-   requests under its published technical procedures.  IANA's
-   requirements for delegations [IANA-NS-REQS] provide background for NS
-   requests; [RFC6672] specifies the DNS requirements for DNAME
-   redirection.
+   IANA is requested to add this entry to "Underscored and Globally
+   Scoped DNS Node Names" ([RFC8552]; Section 11 of [RFC9460]).  The ipn
+   URI scheme already exists.
+
+           +=========+============+============================+
+           | RR Type | _NODE NAME | Reference                  |
+           +=========+============+============================+
+           | SVCB    | _ipn       | This document, Section 3.1 |
+           +---------+------------+----------------------------+
+
+                   Table 3: Underscored Name Registration
+
+7.5.  SVCB Service Parameter Keys
+
+   IANA is requested to assign a separate number to each of the
+   following entries in "DNS SVCB Service Parameter Keys (SvcParamKeys)"
+   (Section 14.3 of [RFC9460]).
+
+             +============+=================================+
+             | Field      | Value                           |
+             +============+=================================+
+             | Number     | TBD by IANA                     |
+             +------------+---------------------------------+
+             | Name       | tcpclv4                         |
+             +------------+---------------------------------+
+             | Meaning    | Endpoint offers Bundle Protocol |
+             |            | TCPCL version 4 over TCP        |
+             +------------+---------------------------------+
+             | Change     | IETF                            |
+             | Controller |                                 |
+             +------------+---------------------------------+
+             | Reference  | This document, Section 3.3      |
+             +------------+---------------------------------+
+
+             Table 4: TCPCLv4 Service Parameter Registration
+
+             +============+=================================+
+             | Field      | Value                           |
+             +============+=================================+
+             | Number     | TBD by IANA                     |
+             +------------+---------------------------------+
+             | Name       | bp-node-id                      |
+             +------------+---------------------------------+
+             | Meaning    | Expected Bundle Protocol Node   |
+             |            | ID of the peer at this endpoint |
+             +------------+---------------------------------+
+             | Change     | IETF                            |
+             | Controller |                                 |
+             +------------+---------------------------------+
+             | Reference  | This document, Section 3.4      |
+             +------------+---------------------------------+
+
+                  Table 5: Expected Peer Node ID Service
+                          Parameter Registration
 
 8.  References
 
@@ -779,15 +793,19 @@ Table of Contents
               DOI 10.17487/RFC2119, March 1997,
               <https://www.rfc-editor.org/rfc/rfc2119>.
 
-   [RFC2782]  Gulbrandsen, A., Vixie, P., and L. Esibov, "A DNS RR for
-              specifying the location of services (DNS SRV)", RFC 2782,
-              DOI 10.17487/RFC2782, February 2000,
-              <https://www.rfc-editor.org/rfc/rfc2782>.
-
    [RFC3172]  Huston, G., Ed., "Management Guidelines & Operational
               Requirements for the Address and Routing Parameter Area
               Domain ("arpa")", BCP 52, RFC 3172, DOI 10.17487/RFC3172,
               September 2001, <https://www.rfc-editor.org/rfc/rfc3172>.
+
+   [RFC3629]  Yergeau, F., "UTF-8, a transformation format of ISO
+              10646", STD 63, RFC 3629, DOI 10.17487/RFC3629, November
+              2003, <https://www.rfc-editor.org/rfc/rfc3629>.
+
+   [RFC3986]  Berners-Lee, T., Fielding, R., and L. Masinter, "Uniform
+              Resource Identifier (URI): Generic Syntax", STD 66,
+              RFC 3986, DOI 10.17487/RFC3986, January 2005,
+              <https://www.rfc-editor.org/rfc/rfc3986>.
 
    [RFC4035]  Arends, R., Austein, R., Larson, M., Massey, D., and S.
               Rose, "Protocol Modifications for the DNS Security
@@ -801,6 +819,15 @@ Table of Contents
    [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
+
+   [RFC8552]  Crocker, D., "Scoped Interpretation of DNS Resource
+              Records through "Underscored" Naming of Attribute Leaves",
+              BCP 222, RFC 8552, DOI 10.17487/RFC8552, March 2019,
+              <https://www.rfc-editor.org/rfc/rfc8552>.
+
+   [RFC9171]  Burleigh, S., Fall, K., and E. Birrane, III, "Bundle
+              Protocol Version 7", RFC 9171, DOI 10.17487/RFC9171,
+              January 2022, <https://www.rfc-editor.org/rfc/rfc9171>.
 
    [RFC9364]  Hoffman, P., "DNS Security Extensions (DNSSEC)", BCP 237,
               RFC 9364, DOI 10.17487/RFC9364, February 2023,
@@ -830,6 +857,12 @@ Table of Contents
               IANA, "Technical requirements for authoritative name
               servers",
               <https://www.iana.org/help/nameserver-requirements>.
+
+   [QBCL]     Taylor, R. and E. Kline, "DTN QUIC Bundle Protocol
+              Convergence Layer (qubicle)", Work in Progress, Internet-
+              Draft, draft-ek-dtn-qubicle-03, 2 November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ek-dtn-
+              qubicle-03>.
 
    [RFC1918]  Rekhter, Y., Moskowitz, B., Karrenberg, D., de Groot, G.
               J., and E. Lear, "Address Allocation for Private
@@ -879,9 +912,9 @@ Table of Contents
               DOI 10.17487/RFC9076, July 2021,
               <https://www.rfc-editor.org/rfc/rfc9076>.
 
-   [RFC9171]  Burleigh, S., Fall, K., and E. Birrane, III, "Bundle
-              Protocol Version 7", RFC 9171, DOI 10.17487/RFC9171,
-              January 2022, <https://www.rfc-editor.org/rfc/rfc9171>.
+   [RFC9461]  Schwartz, B., "Service Binding Mapping for DNS Servers",
+              RFC 9461, DOI 10.17487/RFC9461, November 2023,
+              <https://www.rfc-editor.org/rfc/rfc9461>.
 
    [RFC9520]  Wessels, D., Carroll, W., and M. Thomas, "Negative Caching
               of DNS Resolution Failures", RFC 9520,

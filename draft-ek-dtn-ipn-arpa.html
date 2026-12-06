@@ -4,37 +4,40 @@
 <meta charset="utf-8">
 <meta content="Common,Latin" name="scripts">
 <meta content="initial-scale=1.0" name="viewport">
-<title>The ipn.arpa Zone and IPN DNS Operations</title>
+<title>The bp7.arpa Zone and SVCB Discovery for IPN Nodes</title>
 <meta content="Erik Kline" name="author">
 <meta content="
-       This document requests the creation of ipn.arpa, an infrastructure DNS
-namespace for the Bundle Protocol (BP).  It maps a Fully Qualified
-Node Number to the DNS base name  N.A.ipn.arpa. , where N is the Node
-Number and A is the Allocator Identifier.  A BP Agent can use that
-name to discover a convergence-layer endpoint at the destination or
-at a relay.  This document specifies an SRV binding for version 4 of
-the TCP Convergence-Layer Protocol (TCPCLv4). 
+       This individual draft proposes bp7.arpa, a DNS namespace for discovery
+using Bundle Protocol version 7 identifiers.  It defines one mapping:
+a BP Agent that knows an IPN destination can query a Service Binding
+(SVCB) record set for an ingress willing to receive bundles for that
+node.  The ingress can be the node itself or a relay.  The draft
+proposes a service parameter to advertise the TCP Convergence-Layer
+Protocol version 4 (TCPCLv4) and another to name the BP peer expected
+at an offered endpoint.  Discovery does not change the bundle's
+destination or establish a route to it. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="DTN" name="keyword">
 <meta content="BP" name="keyword">
 <meta content="IPN" name="keyword">
 <meta content="DNS" name="keyword">
+<meta content="SVCB" name="keyword">
 <meta content="draft-ek-dtn-ipn-arpa-latest" name="ietf.draft">
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.10.1
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-ek-dtn-ipn-arpa.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1049,12 +1052,12 @@ svg {
 <table class="ears">
 <thead><tr>
 <td class="left">Internet-Draft</td>
-<td class="center">IPN dot ARPA</td>
-<td class="right">November 2026</td>
+<td class="center">BPv7 IPN Discovery with SVCB</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Kline</td>
-<td class="center">Expires 24 May 2027</td>
+<td class="center">Expires 9 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1067,12 +1070,12 @@ svg {
 <dd class="internet-draft">draft-ek-dtn-ipn-arpa-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-20" class="published">20 November 2026</time>
+<time datetime="2026-12-06" class="published">6 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-24">24 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-09">9 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1082,16 +1085,18 @@ svg {
 </dd>
 </dl>
 </div>
-<h1 id="title">The ipn.arpa Zone and IPN DNS Operations</h1>
+<h1 id="title">The bp7.arpa Zone and SVCB Discovery for IPN Nodes</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document requests the creation of ipn.arpa, an infrastructure DNS
-namespace for the Bundle Protocol (BP).  It maps a Fully Qualified
-Node Number to the DNS base name <code>N.A.ipn.arpa.</code>, where N is the Node
-Number and A is the Allocator Identifier.  A BP Agent can use that
-name to discover a convergence-layer endpoint at the destination or
-at a relay.  This document specifies an SRV binding for version 4 of
-the TCP Convergence-Layer Protocol (TCPCLv4).<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This individual draft proposes bp7.arpa, a DNS namespace for discovery
+using Bundle Protocol version 7 identifiers.  It defines one mapping:
+a BP Agent that knows an IPN destination can query a Service Binding
+(SVCB) record set for an ingress willing to receive bundles for that
+node.  The ingress can be the node itself or a relay.  The draft
+proposes a service parameter to advertise the TCP Convergence-Layer
+Protocol version 4 (TCPCLv4) and another to name the BP peer expected
+at an offered endpoint.  Discovery does not change the bundle's
+destination or establish a route to it.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1128,7 +1133,7 @@ the TCP Convergence-Layer Protocol (TCPCLv4).<a href="#section-abstract-1" class
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 24 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 9 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1164,33 +1169,30 @@ the TCP Convergence-Layer Protocol (TCPCLv4).<a href="#section-abstract-1" class
             <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
-            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-concept-of-operations" class="internal xref">Concept of Operations</a></p>
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-ipn-ingress-discovery" class="internal xref">IPN Ingress Discovery</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
-                <p id="section-toc.1-1.3.2.1.1" class="keepWithNext"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-discovery-model" class="internal xref">Discovery Model</a></p>
+                <p id="section-toc.1-1.3.2.1.1" class="keepWithNext"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-ipn-svcb-mapping" class="internal xref">IPN SVCB Mapping</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
-                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-tcpclv4-discovery-binding" class="internal xref">TCPCLv4 Discovery Binding</a></p>
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-resolving-the-service" class="internal xref">Resolving the Service</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
-                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-examples" class="internal xref">Examples</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3.2.1">
-                    <p id="section-toc.1-1.3.2.3.2.1.1"><a href="#section-3.3.1" class="auto internal xref">3.3.1</a>.  <a href="#name-example-a-service-records-i" class="internal xref">Example A: Service Records in the Allocator's Zone</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3.2.2">
-                    <p id="section-toc.1-1.3.2.3.2.2.1"><a href="#section-3.3.2" class="auto internal xref">3.3.2</a>.  <a href="#name-example-b-service-lookup-re" class="internal xref">Example B: Service Lookup Redirected through a CNAME</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3.2.3">
-                    <p id="section-toc.1-1.3.2.3.2.3.1"><a href="#section-3.3.3" class="auto internal xref">3.3.3</a>.  <a href="#name-shared-ingress-behavior" class="internal xref">Shared Ingress Behavior</a></p>
-</li>
-                </ul>
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-tcpclv4-service-parameter" class="internal xref">TCPCLv4 Service Parameter</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4">
-                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-dns-constraints" class="internal xref">DNS Constraints</a></p>
+                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-expected-peer-node-id" class="internal xref">Expected Peer Node ID</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5">
-                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-other-convergence-layers" class="internal xref">Other Convergence Layers</a></p>
+                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-examples" class="internal xref">Examples</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5.2.1">
+                    <p id="section-toc.1-1.3.2.5.2.1.1"><a href="#section-3.5.1" class="auto internal xref">3.5.1</a>.  <a href="#name-direct-servicemode-records" class="internal xref">Direct ServiceMode Records</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5.2.2">
+                    <p id="section-toc.1-1.3.2.5.2.2.1"><a href="#section-3.5.2" class="auto internal xref">3.5.2</a>.  <a href="#name-shared-ingress-via-cname-or" class="internal xref">Shared Ingress via CNAME or AliasMode</a></p>
+</li>
+                </ul>
 </li>
             </ul>
 </li>
@@ -1215,7 +1217,12 @@ the TCP Convergence-Layer Protocol (TCPCLv4).<a href="#section-abstract-1" class
             <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
-                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-authentication-and-forwardi" class="internal xref">Authentication and Forwarding Policy</a></p>
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-ingress-selection-and-peer-" class="internal xref">Ingress Selection and Peer Authentication</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1.2.1">
+                    <p id="section-toc.1-1.5.2.1.2.1.1"><a href="#section-5.1.1" class="auto internal xref">5.1.1</a>.  <a href="#name-tcpclv4-peer-identity" class="internal xref">TCPCLv4 Peer Identity</a></p>
+</li>
+                </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
                 <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-dnssec" class="internal xref">DNSSEC</a></p>
@@ -1226,13 +1233,7 @@ the TCP Convergence-Layer Protocol (TCPCLv4).<a href="#section-abstract-1" class
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
-                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-convergence-layer-peer-iden" class="internal xref">Convergence-Layer Peer Identity</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
-                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-privacy" class="internal xref">Privacy</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.5">
-                <p id="section-toc.1-1.5.2.5.1"><a href="#section-5.5" class="auto internal xref">5.5</a>.  <a href="#name-resource-consumption" class="internal xref">Resource Consumption</a></p>
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-privacy-and-resource-consum" class="internal xref">Privacy and Resource Consumption</a></p>
 </li>
             </ul>
 </li>
@@ -1243,18 +1244,10 @@ the TCP Convergence-Layer Protocol (TCPCLv4).<a href="#section-abstract-1" class
             <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
-                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-creation-of-ipnarpa" class="internal xref">Creation of ipn.arpa</a></p>
+                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-creation-of-bp7arpa" class="internal xref">Creation of bp7.arpa</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
                 <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-publication-restrictions" class="internal xref">Publication Restrictions</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2.2.1">
-                    <p id="section-toc.1-1.7.2.2.2.1.1"><a href="#section-7.2.1" class="auto internal xref">7.2.1</a>.  <a href="#name-allocator-identifier-zero" class="internal xref">Allocator Identifier Zero</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2.2.2">
-                    <p id="section-toc.1-1.7.2.2.2.2.1"><a href="#section-7.2.2" class="auto internal xref">7.2.2</a>.  <a href="#name-experimental-use-allocator-" class="internal xref">Experimental Use Allocator Identifiers</a></p>
-</li>
-                </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3">
                 <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-allocator-dns-provisioning" class="internal xref">Allocator DNS Provisioning</a></p>
@@ -1268,10 +1261,13 @@ the TCP Convergence-Layer Protocol (TCPCLv4).<a href="#section-abstract-1" class
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3.2.3">
                     <p id="section-toc.1-1.7.2.3.2.3.1"><a href="#section-7.3.3" class="auto internal xref">7.3.3</a>.  <a href="#name-ds-records-for-delegated-al" class="internal xref">DS Records for Delegated Allocator Zones</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3.2.4">
-                    <p id="section-toc.1-1.7.2.3.2.4.1"><a href="#section-7.3.4" class="auto internal xref">7.3.4</a>.  <a href="#name-request-validation-and-allo" class="internal xref">Request Validation and Allocation Review</a></p>
-</li>
                 </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.4">
+                <p id="section-toc.1-1.7.2.4.1"><a href="#section-7.4" class="auto internal xref">7.4</a>.  <a href="#name-underscored-dns-node-name" class="internal xref">Underscored DNS Node Name</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.5">
+                <p id="section-toc.1-1.7.2.5.1"><a href="#section-7.5" class="auto internal xref">7.5</a>.  <a href="#name-svcb-service-parameter-keys" class="internal xref">SVCB Service Parameter Keys</a></p>
 </li>
             </ul>
 </li>
@@ -1298,21 +1294,22 @@ the TCP Convergence-Layer Protocol (TCPCLv4).<a href="#section-abstract-1" class
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">The Bundle Protocol (BP) <span>[<a href="#RFC9171" class="cite xref">RFC9171</a>]</span> supports communication in networks
-subject to delay and disruption.  In the ipn URI scheme <span>[<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>,
-IANA assigns Allocator Identifiers, and Allocators assign Node Numbers.
-An Allocator can hold more than one identifier.  The pair of Allocator
-Identifier and Node Number forms a Fully Qualified Node Number (FQNN).<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">A BP Agent can know an IPN destination without knowing a DNS domain
-associated with its allocator.  The ipn.arpa namespace provides a
-common starting point for discovery and links DNS administration to
-allocator assignments.  The FQNN determines the DNS base name
-(<a href="#discovery-model" class="auto internal xref">Section 3.1</a>); the convergence-layer (CL) discovery binding
-determines which name and record type to query.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">Discovery is optional.  It supplies candidate next hops, not routes
-or contact plans.  The BP Agent makes forwarding decisions under its
-configured policy.  Not all FQNNs have public discovery data
-(<a href="#publication-restrictions" class="auto internal xref">Section 7.2</a>).<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-1">A Bundle Protocol Agent (BP Agent) using version 7 (BPv7) <span>[<a href="#RFC9171" class="cite xref">RFC9171</a>]</span>
+can know a destination endpoint identifier (EID) without knowing a
+network host or an allocator's DNS domain.  This draft develops one
+option for working group discussion: a common starting point in
+<code>bp7.arpa.</code> and one scheme-specific DNS question.  It defines only
+the IPN mapping.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">An eligible Allocator Identifier A has one optional parent-zone
+configuration at <code>A.bp7.arpa.</code> for all schemes.  Beneath it,
+<code>X.A.bp7.arpa.</code> is a shared numeric suffix.  X has no scheme-independent
+meaning.  An NS delegation at that suffix delegates all its scheme
+children.  Neither a separate zone per number nor a separate zone per
+scheme is required.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">For IPN, X is a Node Number.  A future specification might define
+<code>_imc.X.A.bp7.arpa.</code> or <code>_iac.X.A.bp7.arpa.</code>.  This draft defines
+neither name and assumes no correspondence among their groups or with
+an IPN node.  IPN discovery does not query another scheme.<a href="#section-1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="conventions-and-definitions">
@@ -1324,112 +1321,67 @@ configured policy.  Not all FQNNs have public discovery data
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">This document uses the following terms from <span>[<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>:<a href="#section-2-2" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-2-3">
-        <dt id="section-2-3.1">Allocator Identifier:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.2">
-          <p id="section-2-3.2.1">A 32-bit unsigned integer that identifies the Allocator that
-assigned a Node Number (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.2" class="relref">Section 3.2</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-3.3">Node Number:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.4">
-          <p id="section-2-3.4.1">A 32-bit unsigned integer that identifies a node in the context of
-an Allocator (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.3" class="relref">Section 3.3</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-3.5">Fully Qualified Node Number (FQNN):</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.6">
-          <p id="section-2-3.6.1">The pair (Allocator Identifier, Node Number), for example (978879,2)
-(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.3.1" class="relref">Section 3.3.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-3.7">Service Number:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.8">
-          <p id="section-2-3.8.1">An unsigned integer that identifies a service on a node
-(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.5" class="relref">Section 3.5</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-3.9">ipn URI:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.10">
-          <p id="section-2-3.10.1">A URI in the 'ipn' URI scheme.  It contains an FQNN and a Service
-Number (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3" class="relref">Section 3</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).  An ipn URI used as a BP Endpoint
-Identifier (EID) is an "ipn EID" (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-5" class="relref">Section 5</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-2-3.10.1" class="pilcrow">¶</a></p>
-</dd>
-      <dd class="break"></dd>
-</dl>
-<p id="section-2-4">This document defines the following terms:<a href="#section-2-4" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-2-5">
-        <dt id="section-2-5.1">DNS base name:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-5.2">
-          <p id="section-2-5.2.1">The DNS name beneath ipn.arpa that represents an FQNN
-(<a href="#discovery-model" class="auto internal xref">Section 3.1</a>).<a href="#section-2-5.2.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-5.3">Discovery binding:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-5.4">
-          <p id="section-2-5.4.1">The specification of DNS discovery for one CL.  It defines the
-query names, record types, processing rules, and fallback behavior.
-This document specifies the TCPCLv4 binding (<a href="#tcpcl-binding" class="auto internal xref">Section 3.2</a>).<a href="#section-2-5.4.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-5.5">CL-specific query name:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-5.6">
-          <p id="section-2-5.6.1">The name at or beneath the DNS base name that a BP Agent queries
-first under a discovery binding.  Alias and service targets can be
-elsewhere.<a href="#section-2-5.6.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-5.7">ipn.arpa operator:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-5.8">
-          <p id="section-2-5.8.1">The entity that provisions and operates the ipn.arpa zone
-(<a href="#creation-of-ipn-arpa" class="auto internal xref">Section 7.1</a>).<a href="#section-2-5.8.1" class="pilcrow">¶</a></p>
-</dd>
-      <dd class="break"></dd>
-</dl>
+<p id="section-2-2">An ipn URI contains a Fully Qualified Node Number (FQNN) and a Service
+Number <span>[<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>.  The FQNN is the pair (Allocator Identifier, Node
+Number), written (A,N).  Each component is a 32-bit unsigned integer.
+The Service Number identifies a service on the node.  It is not a
+transport port.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-3">An <em>ingress</em> is a convergence-layer (CL) endpoint willing to receive
+bundles for the identified IPN node.  It can be on that node or on a
+relay that forwards toward it.  One Service Binding (SVCB) resource
+record set (RRset) can advertise several ingresses.  It does not
+advertise an individual BP application, a route, or a contact plan.<a href="#section-2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="concept-of-operations">
 <section id="section-3">
-      <h2 id="name-concept-of-operations">
-<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-concept-of-operations" class="section-name selfRef">Concept of Operations</a>
+      <h2 id="name-ipn-ingress-discovery">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-ipn-ingress-discovery" class="section-name selfRef">IPN Ingress Discovery</a>
       </h2>
-<p id="section-3-1">A BP Agent can use DNS discovery alongside configuration and other
-sources to populate its forwarding information base.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <div id="discovery-model">
 <section id="section-3.1">
-        <h3 id="name-discovery-model">
-<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-discovery-model" class="section-name selfRef">Discovery Model</a>
+        <h3 id="name-ipn-svcb-mapping">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-ipn-svcb-mapping" class="section-name selfRef">IPN SVCB Mapping</a>
         </h3>
-<p id="section-3.1-1">Before constructing a DNS name, a BP Agent <span class="bcp14">MUST</span> parse and interpret
-the destination ipn URI or ipn EID according to <span>[<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>.  In the
-two-field text form, the omitted Allocator Identifier is zero; the
-DNS name still includes the label <code>0</code> (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-4" class="relref">Section 4</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).
+<p id="section-3.1-1">A BP Agent using this procedure <span class="bcp14">MUST</span> first parse and interpret the
+destination EID according to <span>[<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>.  In the two-field text form,
+the omitted Allocator Identifier is zero (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-4" class="relref">Section 4</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).
 In the two-element CBOR scheme-specific part, the first integer
-encodes both the Allocator Identifier and the Node Number
-(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-6.2" class="relref">Section 6.2</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
-<p id="section-3.1-2">For Allocator Identifier A and Node Number N, the DNS base name <span class="bcp14">MUST</span>
-be:<a href="#section-3.1-2" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-3.1-3">
+encodes both A and N (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-6.2" class="relref">Section 6.2</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-2">The BP Agent <span class="bcp14">MUST NOT</span> perform DNS discovery for Null or LocalNode,
+even in local DNS.  It tests the interpreted pair, not N alone:<a href="#section-3.1-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-3.1-3.1">
+            <p id="section-3.1-3.1.1">(0,0): <code>ipn:0.0.0</code> is Null.  If the Service Number is nonzero, the
+URI is invalid.  Treat it as Null (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.4.1" class="relref">Section 3.4.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-3.1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-3.1-3.2">
+            <p id="section-3.1-3.2.1">(0,4294967295): the EID denotes LocalNode.  <span><a href="https://rfc-editor.org/rfc/rfc9758#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>
+prohibits publishing LocalNode EIDs in node identification
+directories, including DNS.<a href="#section-3.1-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-3.1-4">Neither test matches the same N under a nonzero A.  For other EIDs,
+the BP Agent <span class="bcp14">MUST</span> construct the initial question as follows:<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-3.1-5">
 <pre>
-N.A.ipn.arpa.
-</pre><a href="#section-3.1-3" class="pilcrow">¶</a>
+QNAME: _ipn.N.A.bp7.arpa.    QCLASS: IN    QTYPE: SVCB (64)
+</pre><a href="#section-3.1-5" class="pilcrow">¶</a>
 </div>
-<p id="section-3.1-4">Each of N and A <span class="bcp14">MUST</span> be represented as a single label containing its
-unsigned decimal value, using ASCII digits without leading zeroes.
-Zero is the single digit <code>0</code>.  Neither label is padded or split.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
-<p id="section-3.1-5">The Service Number is not part of the DNS base name.  URIs with the
-same FQNN give the same name, regardless of the Service Number or
-the encoding of the FQNN (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-6.4" class="relref">Section 6.4</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>):<a href="#section-3.1-5" class="pilcrow">¶</a></p>
-<span id="name-example-dns-base-names"></span><table class="center" id="table-1">
+<p id="section-3.1-6">Each of N and A <span class="bcp14">MUST</span> be a single unsigned decimal label in ASCII.
+Use no padding, digit splitting, or leading zeroes; zero is <code>0</code>.
+The initial query name does not include the destination's
+Service Number.  There is no URI host to extract, port prefix to add,
+or preliminary lookup at the numeric suffix.  No PTR query is needed.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
+<span id="name-questions-derived-from-ipn-"></span><table class="center" id="table-1">
           <caption>
 <a href="#table-1" class="selfRef">Table 1</a>:
-<a href="#name-example-dns-base-names" class="selfRef">Example DNS Base Names</a>
+<a href="#name-questions-derived-from-ipn-" class="selfRef">Questions Derived from IPN EIDs</a>
           </caption>
 <thead>
             <tr>
-              <th class="text-left" rowspan="1" colspan="1">ipn URI</th>
-              <th class="text-left" rowspan="1" colspan="1">DNS base name</th>
+              <th class="text-left" rowspan="1" colspan="1">Destination ipn URI</th>
+              <th class="text-left" rowspan="1" colspan="1">Initial QNAME (IN SVCB)</th>
             </tr>
           </thead>
           <tbody>
@@ -1438,7 +1390,7 @@ the encoding of the FQNN (<span><a href="https://rfc-editor.org/rfc/rfc9758#sect
                 <code>ipn:978879.2.345</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">
-                <code>2.978879.ipn.arpa.</code>
+                <code>_ipn.2.978879.bp7.arpa.</code>
 </td>
             </tr>
             <tr>
@@ -1446,7 +1398,7 @@ the encoding of the FQNN (<span><a href="https://rfc-editor.org/rfc/rfc9758#sect
                 <code>ipn:978879.2.0</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">
-                <code>2.978879.ipn.arpa.</code>
+                <code>_ipn.2.978879.bp7.arpa.</code>
 </td>
             </tr>
             <tr>
@@ -1454,7 +1406,7 @@ the encoding of the FQNN (<span><a href="https://rfc-editor.org/rfc/rfc9758#sect
                 <code>ipn:16384.345</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">
-                <code>16384.0.ipn.arpa.</code>
+                <code>_ipn.16384.0.bp7.arpa.</code>
 </td>
             </tr>
             <tr>
@@ -1462,121 +1414,207 @@ the encoding of the FQNN (<span><a href="https://rfc-editor.org/rfc/rfc9758#sect
                 <code>ipn:0.16384.345</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">
-                <code>16384.0.ipn.arpa.</code>
+                <code>_ipn.16384.0.bp7.arpa.</code>
 </td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>ipn:0.0.0</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">No query (Null)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>ipn:!.345</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">No query (LocalNode)</td>
             </tr>
           </tbody>
         </table>
-<p id="section-3.1-7">The last two rows are usable in locally served instances, not for
-public discovery.  The same local scope applies to discovery for
-Experimental Use Allocator Identifiers (<a href="#publication-restrictions" class="auto internal xref">Section 7.2</a>,
-<a href="#locally-served" class="auto internal xref">Section 4.3</a>).<a href="#section-3.1-7" class="pilcrow">¶</a></p>
-<p id="section-3.1-8">A BP Agent <span class="bcp14">MUST NOT</span> perform DNS discovery for the Null ipn URI or a
-LocalNode ipn URI.  Neither identifies a remote destination.  The BP
-Agent tests the interpreted pair (A,N), not the Node Number alone:<a href="#section-3.1-8" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-3.1-9.1">
-            <p id="section-3.1-9.1.1">(0,0): <code>ipn:0.0.0</code> is the Null ipn URI (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).
-A URI with this FQNN and a nonzero Service Number is invalid;
-<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.4.1" class="relref">Section 3.4.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span> requires processors to treat it as Null.<a href="#section-3.1-9.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-3.1-9.2">
-            <p id="section-3.1-9.2.1">(0,4294967295): a LocalNode ipn URI identifies a resource on the
-local node (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.4.2" class="relref">Section 3.4.2</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).  <span><a href="https://rfc-editor.org/rfc/rfc9758#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>
-prohibits publication of LocalNode ipn EIDs in node identification
-directories, including DNS.<a href="#section-3.1-9.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-3.1-10">Neither special case applies under a nonzero Allocator Identifier.<a href="#section-3.1-10" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="tcpcl-binding">
-<section id="section-3.2">
-        <h3 id="name-tcpclv4-discovery-binding">
-<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-tcpclv4-discovery-binding" class="section-name selfRef">TCPCLv4 Discovery Binding</a>
-        </h3>
-<p id="section-3.2-1">This document specifies TCPCLv4 <span>[<a href="#TCPCL" class="cite xref">TCPCL</a>]</span> discovery with SRV records
-<span>[<a href="#RFC2782" class="cite xref">RFC2782</a>]</span> at the following CL-specific query name:<a href="#section-3.2-1" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-3.2-2">
-<pre>
-_dtn-bundle._tcp.N.A.ipn.arpa.
-</pre><a href="#section-3.2-2" class="pilcrow">¶</a>
-</div>
-<p id="section-3.2-3">The BP Agent constructs this name directly from the FQNN.  It needs no
-preliminary PTR lookup as used in in-addr.arpa or ip6.arpa.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.2-4">The registered service name for TCP port 4556 is <code>dtn-bundle</code>
-(<span><a href="https://rfc-editor.org/rfc/rfc9174#section-8.1" class="relref">Section 8.1</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>).  The BP Agent uses priority and weight to
-select an SRV record under <span>[<a href="#RFC2782" class="cite xref">RFC2782</a>]</span>, then uses its Target and Port.
-The Port need not be 4556.  A Target of <code>.</code> indicates that the
-specified service is unavailable at that domain.<a href="#section-3.2-4" class="pilcrow">¶</a></p>
-<p id="section-3.2-5">Without a usable SRV record, this binding supplies no new candidate.
-After an unsuccessful SRV lookup, the BP Agent <span class="bcp14">MUST NOT</span> fall back to
-resolving the DNS base name for addresses and connecting to TCP port
-4556 as part of this binding.  This exception to the suggested usage
-in <span>[<a href="#RFC2782" class="cite xref">RFC2782</a>]</span> does not affect other bindings, independently obtained
-forwarding information, or retained results (<a href="#other-cls" class="auto internal xref">Section 3.5</a>,
-<a href="#discovery-results" class="auto internal xref">Section 4.1</a>, <a href="#caching" class="auto internal xref">Section 4.2</a>).<a href="#section-3.2-5" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="examples">
-<section id="section-3.3">
-        <h3 id="name-examples">
-<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-examples" class="section-name selfRef">Examples</a>
-        </h3>
-<p id="section-3.3-1">In this deployment, a fictional space agency offers one public ingress
-service for three destinations.  Its Allocator Identifier, 978879,
-and the identifiers in <a href="#managing-allocator-ranges" class="auto internal xref">Section 4.4</a> come from the
-Example Range in <span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.1" class="relref">Section 9.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>.  The zone excerpts omit
-routine SOA, NS, and DNSSEC records.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<span id="name-example-destinations"></span><table class="center" id="table-2">
+<p id="section-3.1-8">Equivalent encodings give the same question.  The two URI spellings
+for node 16384 yield one QNAME, usable only in locally served DNS
+(<a href="#locally-served" class="auto internal xref">Section 4.3</a>).<a href="#section-3.1-8" class="pilcrow">¶</a></p>
+<span id="name-ipn-svcb-mapping-summary"></span><table class="center" id="table-2">
           <caption>
 <a href="#table-2" class="selfRef">Table 2</a>:
-<a href="#name-example-destinations" class="selfRef">Example Destinations</a>
+<a href="#name-ipn-svcb-mapping-summary" class="selfRef">IPN SVCB Mapping Summary</a>
           </caption>
 <thead>
             <tr>
-              <th class="text-left" rowspan="1" colspan="1">FQNN</th>
-              <th class="text-left" rowspan="1" colspan="1">Destination</th>
-              <th class="text-left" rowspan="1" colspan="1">DNS base name</th>
+              <th class="text-left" rowspan="1" colspan="1">Mapping item</th>
+              <th class="text-left" rowspan="1" colspan="1">IPN ingress</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">(978879,1)</td>
-              <td class="text-left" rowspan="1" colspan="1">mission operations center</td>
+              <td class="text-left" rowspan="1" colspan="1">Scheme; RR type</td>
               <td class="text-left" rowspan="1" colspan="1">
-                <code>1.978879.ipn.arpa.</code>
+                <code>ipn</code>; SVCB (64), not HTTPS (65)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Name prefix</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>_ipn</code> on the numeric suffix</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Client behavior</td>
+              <td class="text-left" rowspan="1" colspan="1">SVCB-reliant; no implicit host or CL</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">TCPCLv4 indication</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>tcpclv4</code> present and listed in <code>mandatory</code>
 </td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">(978879,2)</td>
-              <td class="text-left" rowspan="1" colspan="1">mars-orbiter</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>2.978879.ipn.arpa.</code>
-</td>
+              <td class="text-left" rowspan="1" colspan="1">Expected peer Node ID</td>
+              <td class="text-left" rowspan="1" colspan="1">Optional <code>bp-node-id</code> per ServiceMode record</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">(978879,3)</td>
-              <td class="text-left" rowspan="1" colspan="1">lunar-lander</td>
+              <td class="text-left" rowspan="1" colspan="1">Automatically mandatory for TCPCLv4</td>
               <td class="text-left" rowspan="1" colspan="1">
-                <code>3.978879.ipn.arpa.</code>
-</td>
+                <code>port</code>, if present</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Default port</td>
+              <td class="text-left" rowspan="1" colspan="1">TCP 4556 for a TCPCLv4 offer only</td>
             </tr>
           </tbody>
         </table>
-<p id="section-3.3-3">The agency chose the destination names independently of the Node
-Numbers.  Its two ingress relays are separate BP nodes with their own
-Node IDs.  Both have onward routes to all three destinations through
-the agency's cislunar and deep-space ground facilities.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
-<p id="section-3.3-4">Examples A and B are alternative configurations of the allocator's
-zone (<a href="#dns-constraints" class="auto internal xref">Section 3.4</a>).  Both use these relay addresses:<a href="#section-3.3-4" class="pilcrow">¶</a></p>
-<span id="name-relay-address-records"></span><div id="relay-addresses">
+<p id="section-3.1-10">This summary follows the format of <span><a href="https://rfc-editor.org/rfc/rfc9461#appendix-A" class="relref">Appendix A</a> of [<a href="#RFC9461" class="cite xref">RFC9461</a>]</span>.  As in
+<span><a href="https://rfc-editor.org/rfc/rfc9461#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC9461" class="cite xref">RFC9461</a>]</span>, a client needs an explicit indication of a
+protocol it supports.<a href="#section-3.1-10" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="svcb-resolution">
+<section id="section-3.2">
+        <h3 id="name-resolving-the-service">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-resolving-the-service" class="section-name selfRef">Resolving the Service</a>
+        </h3>
+<p id="section-3.2-1">The BP Agent follows CNAMEs as usual (<span><a href="https://rfc-editor.org/rfc/rfc9460#section-3" class="relref">Section 3</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).
+SvcPriority zero selects AliasMode, not a preferred endpoint.
+Query the AliasMode TargetName for SVCB as written, without another
+<code>_ipn</code> prefix.  Apply the alias, loop, and chain-length rules in
+<span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.4.2" class="relref">Section 2.4.2</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc9460#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>.  If an
+RRset contains an AliasMode record, ignore its ServiceMode records.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">In AliasMode, TargetName <code>.</code> advises that the service is unavailable.
+In ServiceMode (positive SvcPriority), <code>.</code> means the record's owner
+name in the response (<span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.5" class="relref">Section 2.5</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).  It does not mean
+the numeric suffix with the underscore label removed.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.2-3">Each ServiceMode record advertises one endpoint with its own target
+and parameters.  <span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span> requires rejection of the
+whole RRset if any record is malformed on the wire.  If recognized
+parameters are inconsistent, reject the record;
+<span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.4.3" class="relref">Section 2.4.3</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span> also permits rejecting that RRset.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.2-4">For well-formed, self-consistent offers, ignore unknown optional keys.
+Skip an offer if a mandatory key or its value is unsupported, or if
+there is no supported transport.  Continue with the other compatible
+records (<span><a href="https://rfc-editor.org/rfc/rfc9460#section-8" class="relref">Section 8</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).<a href="#section-3.2-4" class="pilcrow">¶</a></p>
+<p id="section-3.2-5">Prefer smaller positive SvcPriority values among compatible records.
+The BP Agent <span class="bcp14">SHOULD</span> randomly shuffle records tied at one priority
+(<span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.4.1" class="relref">Section 2.4.1</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).  It can try another compatible
+endpoint if a connection fails.  There is no weight or guaranteed
+traffic split; the RRset is not an instruction to send multiple copies.<a href="#section-3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.2-6">This EID-derived procedure is SVCB-reliant: without a usable
+ServiceMode result it supplies no candidate.  The BP Agent <span class="bcp14">MUST NOT</span>
+substitute addresses at the numeric suffix or a bare AliasMode target,
+a legacy SRV lookup, or another scheme as fallback for this procedure.
+This does not change ordinary TCPCL configuration or SRV use elsewhere.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="tcpcl-binding">
+<section id="section-3.3">
+        <h3 id="name-tcpclv4-service-parameter">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-tcpclv4-service-parameter" class="section-name selfRef">TCPCLv4 Service Parameter</a>
+        </h3>
+<p id="section-3.3-1">The proposed SvcParamKey <code>tcpclv4</code> advertises <span>[<a href="#TCPCL" class="cite xref">TCPCL</a>]</span> over TCP at
+this ServiceMode record's effective TargetName and port.  Its canonical
+presentation is the standalone key <code>tcpclv4</code>.  An explicitly empty
+value (<code>tcpclv4=""</code>) has the same encoding.  The wire value is exactly
+zero octets.  A nonempty value is malformed.  The key can appear only
+once; the presentation and wire rules of <span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>
+and <span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span> apply.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">A publisher offering this binding <span class="bcp14">MUST</span> include <code>tcpclv4</code> and list it
+in <code>mandatory</code>.  The list can also contain other keys.  A BP Agent
+<span class="bcp14">MUST</span> require both the marker and its membership in the list to select
+a record for TCPCLv4.  When <code>mandatory</code> lists <code>tcpclv4</code>, a client
+that does not recognize the key skips that record.  A bare target, a
+port number, or an ALPN string alone does not advertise TCPCLv4.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+<p id="section-3.3-3">For this binding, <code>port</code> is automatically mandatory if present
+(<span><a href="https://rfc-editor.org/rfc/rfc9460#section-7.2" class="relref">Section 7.2</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>; <span><a href="https://rfc-editor.org/rfc/rfc9460#section-8" class="relref">Section 8</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).  The BP Agent
+uses the specified TCP port in the range 1 through 65535.  It <span class="bcp14">MUST NOT</span>
+connect to port zero; skip that offer rather than substituting a
+default.  Only an omitted <code>port</code> selects TCP 4556
+(<span><a href="https://rfc-editor.org/rfc/rfc9174#section-8.1" class="relref">Section 8.1</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>).  Resolve the effective target's A and/or
+AAAA records.  Publishers and clients can use <code>ipv4hint</code> and <code>ipv6hint</code>
+as optional address hints under <span><a href="https://rfc-editor.org/rfc/rfc9460#section-7.3" class="relref">Section 7.3</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>.  Hints
+are not peer identities.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-4">Open TCP to the selected endpoint and exchange TCPCL Contact Headers.
+Check the version and negotiate the use of TLS before the rest of
+session establishment (<span><a href="https://rfc-editor.org/rfc/rfc9174#section-4" class="relref">Section 4</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>).  DNS does not
+negotiate the session or start TLS before the Contact Headers.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+<p id="section-3.3-5">A future specification can advertise another CL with an ALPN or a
+different SvcParam in a separate ServiceMode record at the same owner.
+That record must not assert <code>tcpclv4</code> unless it offers this binding.
+The individual QBCL draft <span>[<a href="#QBCL" class="cite xref">QBCL</a>]</span> (work in progress) instead proposes
+<code>_qbcl.&lt;hostname&gt;</code> for a known host and CL.  Neither lookup requires
+the other.  This document defines no TCPCL ALPN or QBCL binding.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="bp-node-id">
+<section id="section-3.4">
+        <h3 id="name-expected-peer-node-id">
+<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-expected-peer-node-id" class="section-name selfRef">Expected Peer Node ID</a>
+        </h3>
+<p id="section-3.4-1">The optional <code>bp-node-id</code> SvcParamKey names the peer expected at one
+ServiceMode record's effective TargetName and port.  It neither selects
+a CL nor triggers another lookup.  Do not take the ID from an AliasMode
+record or a different offer.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">Publish one concrete BP Node ID, not a list or an EID pattern
+(<span><a href="https://rfc-editor.org/rfc/rfc9171#section-4.2.5.2" class="relref">Section 4.2.5.2</a> of [<a href="#RFC9171" class="cite xref">RFC9171</a>]</span>).  Its scheme or allocator can differ
+from the destination's.  The administrative EID is one choice; IPN
+does not require Service Number zero (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-5.3" class="relref">Section 5.3</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).
+Null and LocalNode <span class="bcp14">MUST NOT</span> be advertised as peer IDs.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-3">The presentation value is one character-string
+(<span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).  After decoding it, the wire value is the
+UTF-8 octets <span>[<a href="#RFC3629" class="cite xref">RFC3629</a>]</span> of the URI <span>[<a href="#RFC3986" class="cite xref">RFC3986</a>]</span>.  Preserve URI percent
+escapes; add no inner length or terminator.  Thus
+<code>bp-node-id="ipn:978879.101.0"</code> has a 16-octet value without quotes.
+An empty value, invalid UTF-8, or invalid URI syntax is malformed
+(<a href="#svcb-resolution" class="auto internal xref">Section 3.2</a>).  A well-formed URI that the client cannot use
+as a remote Node ID, including Null or LocalNode, cannot satisfy an
+identity check.  An unsupported scheme alone is not a wire error.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
+<p id="section-3.4-4">To require the identity check, include <code>bp-node-id</code> in <code>mandatory</code>,
+for example <code>mandatory=tcpclv4,bp-node-id</code>.  Only list a key present
+in the record (<span><a href="https://rfc-editor.org/rfc/rfc9460#section-8" class="relref">Section 8</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).  When the record or policy
+requires the advertised check, the BP Agent <span class="bcp14">MUST NOT</span> forward based on
+that offer unless the check succeeds (<a href="#cl-peer-identity" class="auto internal xref">Section 5.1.1</a>).  A
+hostname match is no substitute.  Otherwise, policy can permit
+hostname authentication without using this parameter.  Omission
+supplies no expected ID.  A caller that needs one must have an
+independent trusted expectation or skip the offer.<a href="#section-3.4-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="examples">
+<section id="section-3.5">
+        <h3 id="name-examples">
+<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-examples" class="section-name selfRef">Examples</a>
+        </h3>
+<p id="section-3.5-1">A fictional space agency operates two ingress relays with onward
+routes to the mission operations center (node 1), mars-orbiter
+(node 2), and lunar-lander (node 3).  The agency uses
+one public DNS view; its internal routes and contact arrangements
+need no DNS overrides.  The allocator identifiers here and in
+<a href="#managing-allocator-ranges" class="auto internal xref">Section 4.4</a> are from the documentation Example
+Range, not requests for public provisioning.  The excerpts use the
+proposed <code>tcpclv4</code> and <code>bp-node-id</code> mnemonics and omit SOA, NS, and
+DNSSEC records.<a href="#section-3.5-1" class="pilcrow">¶</a></p>
+<span id="name-ingress-relay-addresses"></span><div id="relay-addresses">
 <figure id="figure-1">
-          <div class="lang-dns sourcecode" id="section-3.3-5.1">
+          <div class="lang-dns sourcecode" id="section-3.5-2.1">
 <pre>
 $ORIGIN space-agency.example.
 $TTL 3600
-
 relay-a IN A    192.0.2.10
 relay-a IN AAAA 2001:db8::10
 relay-b IN A    192.0.2.11
@@ -1584,124 +1622,82 @@ relay-b IN AAAA 2001:db8::11
 </pre>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
-<a href="#name-relay-address-records" class="selfRef">Relay Address Records</a>
+<a href="#name-ingress-relay-addresses" class="selfRef">Ingress Relay Addresses</a>
           </figcaption></figure>
 </div>
-<div id="example-a-service-records-in-the-allocators-zone">
-<section id="section-3.3.1">
-          <h4 id="name-example-a-service-records-i">
-<a href="#section-3.3.1" class="section-number selfRef">3.3.1. </a><a href="#name-example-a-service-records-i" class="section-name selfRef">Example A: Service Records in the Allocator's Zone</a>
+<div id="direct-servicemode-records">
+<section id="section-3.5.1">
+          <h4 id="name-direct-servicemode-records">
+<a href="#section-3.5.1" class="section-number selfRef">3.5.1. </a><a href="#name-direct-servicemode-records" class="section-name selfRef">Direct ServiceMode Records</a>
           </h4>
-<p id="section-3.3.1-1">The allocator's zone contains the SRV records for each destination:<a href="#section-3.3.1-1" class="pilcrow">¶</a></p>
-<div class="lang-dns sourcecode" id="section-3.3.1-2">
+<div class="lang-dns sourcecode" id="section-3.5.1-1">
 <pre>
-$ORIGIN 978879.ipn.arpa.
+$ORIGIN 978879.bp7.arpa.
 $TTL 3600
-
-_dtn-bundle._tcp.1 IN SRV 10 1 4556 relay-a.space-agency.example.
-_dtn-bundle._tcp.1 IN SRV 10 1 4556 relay-b.space-agency.example.
-
-_dtn-bundle._tcp.2 IN SRV 10 1 4556 relay-a.space-agency.example.
-_dtn-bundle._tcp.2 IN SRV 10 1 4556 relay-b.space-agency.example.
-
-_dtn-bundle._tcp.3 IN SRV 10 1 4556 relay-a.space-agency.example.
-_dtn-bundle._tcp.3 IN SRV 10 1 4556 relay-b.space-agency.example.
-</pre><a href="#section-3.3.1-2" class="pilcrow">¶</a>
+; ipn:978879.2.345 -- mars-orbiter, via either relay
+_ipn.2 IN SVCB 1 relay-a.space-agency.example. (
+                   mandatory=tcpclv4 tcpclv4
+                   bp-node-id="ipn:978879.101.0" )
+_ipn.2 IN SVCB 1 relay-b.space-agency.example. (
+                   mandatory=tcpclv4 tcpclv4 port=4556
+                   bp-node-id="ipn:978879.102.0" )
+</pre><a href="#section-3.5.1-1" class="pilcrow">¶</a>
 </div>
-<p id="section-3.3.1-3">For a bundle destined for <code>ipn:978879.2.345</code>, the BP Agent queries
-for SRV at <code>_dtn-bundle._tcp.2.978879.ipn.arpa.</code> and orders the two
-relay candidates according to <span>[<a href="#RFC2782" class="cite xref">RFC2782</a>]</span>.  If it selects
-<code>relay-a.space-agency.example.</code>, it resolves that target and attempts
-a TCPCLv4 connection to <code>[2001:db8::10]:4556</code> or <code>192.0.2.10:4556</code>.
-If it cannot reach that relay, it can try the other.  The BP Agent
-transfers the bundle over a session that its policy accepts
-(<a href="#forwarding-policy" class="auto internal xref">Section 5.1</a>).<a href="#section-3.3.1-3" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="example-b-service-lookup-redirected-through-a-cname">
-<section id="section-3.3.2">
-          <h4 id="name-example-b-service-lookup-re">
-<a href="#section-3.3.2" class="section-number selfRef">3.3.2. </a><a href="#name-example-b-service-lookup-re" class="section-name selfRef">Example B: Service Lookup Redirected through a CNAME</a>
-          </h4>
-<p id="section-3.3.2-1">Instead of publishing an SRV RRset at each service name, the agency
-makes each name an alias for the same SRV owner:<a href="#section-3.3.2-1" class="pilcrow">¶</a></p>
-<div class="lang-dns sourcecode" id="section-3.3.2-2">
-<pre>
-$ORIGIN 978879.ipn.arpa.
-$TTL 3600
-
-_dtn-bundle._tcp.1 IN CNAME (
-    _dtn-bundle._tcp.ingress.space-agency.example. )
-_dtn-bundle._tcp.2 IN CNAME (
-    _dtn-bundle._tcp.ingress.space-agency.example. )
-_dtn-bundle._tcp.3 IN CNAME (
-    _dtn-bundle._tcp.ingress.space-agency.example. )
-</pre><a href="#section-3.3.2-2" class="pilcrow">¶</a>
-</div>
-<p id="section-3.3.2-3">The agency publishes the shared SRV RRset in its own zone:<a href="#section-3.3.2-3" class="pilcrow">¶</a></p>
-<div class="lang-dns sourcecode" id="section-3.3.2-4">
-<pre>
-$ORIGIN space-agency.example.
-$TTL 3600
-
-_dtn-bundle._tcp.ingress IN SRV (
-    10 1 4556 relay-a.space-agency.example. )
-_dtn-bundle._tcp.ingress IN SRV (
-    10 1 4556 relay-b.space-agency.example. )
-</pre><a href="#section-3.3.2-4" class="pilcrow">¶</a>
-</div>
-<p id="section-3.3.2-5">The BP Agent sends the same query as in Example A.  DNS resolution
-follows the CNAME to the shared SRV RRset.  The agency can now change
-the relay selection for all three destinations in one place.<a href="#section-3.3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.5.1-2">For <code>ipn:978879.2.345</code>, the BP Agent queries <code>_ipn.2.978879.bp7.arpa.</code>
+for SVCB.  Both records offer TCP port 4556, one by default and one
+explicitly.  If the BP Agent selects relay-a, it can connect to
+<code>[2001:db8::10]:4556</code> or <code>192.0.2.10:4556</code> (<a href="#relay-addresses" class="auto internal xref">Figure 1</a>).
+The relay forwards under agency policy.  A successful connection does
+not show that the spacecraft is currently reachable.<a href="#section-3.5.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="shared-ingress">
-<section id="section-3.3.3">
-          <h4 id="name-shared-ingress-behavior">
-<a href="#section-3.3.3" class="section-number selfRef">3.3.3. </a><a href="#name-shared-ingress-behavior" class="section-name selfRef">Shared Ingress Behavior</a>
+<section id="section-3.5.2">
+          <h4 id="name-shared-ingress-via-cname-or">
+<a href="#section-3.5.2" class="section-number selfRef">3.5.2. </a><a href="#name-shared-ingress-via-cname-or" class="section-name selfRef">Shared Ingress via CNAME or AliasMode</a>
           </h4>
-<p id="section-3.3.3-1">Equal SRV priorities and weights give roughly balanced relay selection
-across connection attempts (<span>[<a href="#RFC2782" class="cite xref">RFC2782</a>]</span>).  They neither guarantee equal
-traffic volume nor indicate current relay load.<a href="#section-3.3.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.3.3-2">The three destinations share relay endpoints, not identities.  Each
-bundle keeps its destination EID.  After accepting it, the relay uses
-the agency's routes and contact arrangements.  A connection to the
-relay does not imply that a spacecraft is currently reachable.<a href="#section-3.3.3-2" class="pilcrow">¶</a></p>
-<p id="section-3.3.3-3">The agency uses one public DNS view and needs no internal DNS
-overrides.  Its records expose the advertised FQNNs, their association
-with the ingress service, and the relay addresses, but not the internal
-routes or contacts (<a href="#privacy" class="auto internal xref">Section 5.4</a>).<a href="#section-3.3.3-3" class="pilcrow">¶</a></p>
-</section>
+<p id="section-3.5.2-1">As an alternative to direct publication, the agency places a CNAME at
+each complete service owner.  A CNAME at the numeric parent would not
+redirect its children (<span><a href="https://rfc-editor.org/rfc/rfc1034#section-3.6.2" class="relref">Section 3.6.2</a> of [<a href="#RFC1034" class="cite xref">RFC1034</a>]</span>).  A CNAME and
+an SVCB RRset cannot coexist at the same owner.<a href="#section-3.5.2-1" class="pilcrow">¶</a></p>
+<div class="lang-dns sourcecode" id="section-3.5.2-2">
+<pre>
+$ORIGIN 978879.bp7.arpa.
+$TTL 3600
+; ipn:978879.1.345 -- mission operations center
+_ipn.1 IN CNAME ipn-ingress.space-agency.example.
+; ipn:978879.2.345 -- mars-orbiter
+_ipn.2 IN CNAME ipn-ingress.space-agency.example.
+; ipn:978879.3.345 -- lunar-lander
+_ipn.3 IN CNAME ipn-ingress.space-agency.example.
+</pre><a href="#section-3.5.2-2" class="pilcrow">¶</a>
+</div>
+<p id="section-3.5.2-3">The resolver follows the CNAME to the shared RRset.  The agency can
+change relay selection for all three destinations in one place:<a href="#section-3.5.2-3" class="pilcrow">¶</a></p>
+<div class="lang-dns sourcecode" id="section-3.5.2-4">
+<pre>
+$ORIGIN space-agency.example.
+$TTL 3600
+ipn-ingress IN SVCB 1 relay-a ( mandatory=tcpclv4 tcpclv4
+    bp-node-id="ipn:978879.101.0" )
+ipn-ingress IN SVCB 1 relay-b ( mandatory=tcpclv4 tcpclv4
+    bp-node-id="ipn:978879.102.0" )
+</pre><a href="#section-3.5.2-4" class="pilcrow">¶</a>
+</div>
+<p id="section-3.5.2-5">Instead of the CNAME for node 2, the agency can use this AliasMode
+record.  The next SVCB question is for
+<code>ipn-ingress.space-agency.example.</code> and returns the same relay pair
+on TCP 4556.<a href="#section-3.5.2-5" class="pilcrow">¶</a></p>
+<div class="lang-dns sourcecode" id="section-3.5.2-6">
+<pre>
+$ORIGIN 978879.bp7.arpa.
+$TTL 3600
+; ipn:978879.2.345 -- alternative to the CNAME
+_ipn.2 IN SVCB 0 ipn-ingress.space-agency.example.
+</pre><a href="#section-3.5.2-6" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
-<div id="dns-constraints">
-<section id="section-3.4">
-        <h3 id="name-dns-constraints">
-<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-dns-constraints" class="section-name selfRef">DNS Constraints</a>
-        </h3>
-<p id="section-3.4-1">A CNAME redirects only its owner name (<span><a href="https://rfc-editor.org/rfc/rfc1034#section-3.6.2" class="relref">Section 3.6.2</a> of [<a href="#RFC1034" class="cite xref">RFC1034</a>]</span>).
-In Example B the CNAME is at the full service name.  A CNAME at
-<code>2.978879.ipn.arpa.</code> would not redirect the SRV lookup.  A CNAME
-record and an SRV RRset cannot coexist at the same owner name.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.4-2">The SRV lookup can follow a CNAME or DNAME.  In contrast, an SRV
-Target other than <code>.</code> must have address records at that name, without
-CNAME or DNAME redirection (<span>[<a href="#RFC2782" class="cite xref">RFC2782</a>]</span>; <span><a href="https://rfc-editor.org/rfc/rfc6672#section-5.1" class="relref">Section 5.1</a> of [<a href="#RFC6672" class="cite xref">RFC6672</a>]</span>).<a href="#section-3.4-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="other-cls">
-<section id="section-3.5">
-        <h3 id="name-other-convergence-layers">
-<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-other-convergence-layers" class="section-name selfRef">Other Convergence Layers</a>
-        </h3>
-<p id="section-3.5-1">Other CLs can define bindings that use the same DNS base name.  For
-SVCB, <span>[<a href="#RFC9460" class="cite xref">RFC9460</a>]</span> and the applicable binding govern AliasMode,
-ServiceMode, parameter compatibility, endpoint selection, and fallback.
-SRV rules do not carry over: in ServiceMode, an SVCB TargetName of
-<code>.</code> denotes the record's owner name in the response, not service
-unavailability (<span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.5.2" class="relref">Section 2.5.2</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).<a href="#section-3.5-1" class="pilcrow">¶</a></p>
-<p id="section-3.5-2">A BP Agent need not query for every CL it supports.  This document
-specifies no order in which to try them.<a href="#section-3.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1716,35 +1712,18 @@ specifies no order in which to try them.<a href="#section-3.5-2" class="pilcrow"
         <h3 id="name-discovery-results-and-failu">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-discovery-results-and-failu" class="section-name selfRef">Discovery Results and Failures</a>
         </h3>
-<p id="section-4.1-1">Discovery succeeds when a BP Agent obtains usable connection
-information.  A valid DNS answer need not contain a usable candidate:
-the discovery binding and the record-type specification determine
-compatibility and candidate selection (<a href="#tcpcl-binding" class="auto internal xref">Section 3.2</a>,
-<a href="#other-cls" class="auto internal xref">Section 3.5</a>).  A candidate is an endpoint at the destination or at a
-relay.  Discovery does not guarantee current reachability, acceptance
-of a session or bundle, or eventual delivery.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.1-2">Negative answers concern the name at the end of any alias chain
-(<span><a href="https://rfc-editor.org/rfc/rfc2308#section-2" class="relref">Section 2</a> of [<a href="#RFC2308" class="cite xref">RFC2308</a>]</span>):<a href="#section-4.1-2" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-4.1-3">
-          <dt id="section-4.1-3.1">NXDOMAIN:</dt>
-          <dd style="margin-left: 1.5em" id="section-4.1-3.2">
-            <p id="section-4.1-3.2.1">That name does not exist.<a href="#section-4.1-3.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-4.1-3.3">NODATA:</dt>
-          <dd style="margin-left: 1.5em" id="section-4.1-3.4">
-            <p id="section-4.1-3.4.1">That name exists, but has no RRset of the requested type.  The
-response code is NOERROR; the answer can still contain aliases.<a href="#section-4.1-3.4.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-</dl>
-<p id="section-4.1-4">A SERVFAIL response, a timeout, or another resolution failure gives no
-answer about service availability.  None of these outcomes makes the
-FQNN invalid.  Absence of one CL's records does not rule out another
-CL's service.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
-<p id="section-4.1-5">An unsuccessful lookup does not invalidate independently obtained
-forwarding information or require deletion of a bundle.  The BP
-Agent's existing policies govern retries and route precedence.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">A negative answer concerns the name at the end of any alias chain
+(<span><a href="https://rfc-editor.org/rfc/rfc2308#section-2" class="relref">Section 2</a> of [<a href="#RFC2308" class="cite xref">RFC2308</a>]</span>).  NXDOMAIN means that name does not exist.
+NODATA means the lookup found no RRset of the requested type for that
+name (response code NOERROR).  A positive SVCB answer can contain
+offers that the BP Agent cannot use.
+A timeout, SERVFAIL, or validation failure does not establish that the
+service is absent (<a href="#bpa-validation" class="auto internal xref">Section 5.2.1</a>).<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">None of these outcomes invalidates the EID or requires bundle deletion.
+Independent forwarding information, such as static routes and known CL
+contacts, remains usable under the BP Agent's policy.  Discovery does
+not guarantee acceptance or eventual delivery.  The bundle retains its
+original destination EID when sent to a relay.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="caching">
@@ -1752,24 +1731,19 @@ Agent's existing policies govern retries and route precedence.<a href="#section-
         <h3 id="name-caching-and-operation-durin">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-caching-and-operation-durin" class="section-name selfRef">Caching and Operation During Disruption</a>
         </h3>
-<p id="section-4.2-1">Resolvers cache positive answers (<span>[<a href="#RFC1034" class="cite xref">RFC1034</a>]</span>), negative answers
-(<span>[<a href="#RFC2308" class="cite xref">RFC2308</a>]</span>), and resolution failures (<span>[<a href="#RFC9520" class="cite xref">RFC9520</a>]</span>).  A negative
-answer to a refresh is a completed lookup, not a resolution failure.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.2-2">A BP Agent need not repeat discovery for each bundle.  For a retained
-candidate, the first TTL to expire among the RRsets used to obtain it
-limits its freshness.  These can include alias, service, and address
-RRsets.  Copying the candidate into a forwarding table does not
-refresh it.  TTL expiry does not require closing an established CL
-session or deleting a bundle; refreshed data informs later connections.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.2-3">If the BP Agent cannot refresh an expired result, explicit operational
-policy governs its continued use.  Endpoints, aliases, or administrative
-control may have changed.  This differs from a resolver serving stale
-DNS data under <span>[<a href="#RFC8767" class="cite xref">RFC8767</a>]</span>.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.2-4">TTL expiry also differs from signature expiry.  DNSSEC validation
-checks the RRSIG validity period (<span><a href="https://rfc-editor.org/rfc/rfc4035#section-5.3.1" class="relref">Section 5.3.1</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>); the
-signature expiration time limits the TTL of authenticated data
-(<span><a href="https://rfc-editor.org/rfc/rfc4035#section-5.3.3" class="relref">Section 5.3.3</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>).  Retaining a candidate does not extend
-that validity period (<a href="#bpa-validation" class="auto internal xref">Section 5.2.1</a>).<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">Resolvers cache positive and negative answers and resolution failures
+(<span>[<a href="#RFC1034" class="cite xref">RFC1034</a>]</span>; <span>[<a href="#RFC2308" class="cite xref">RFC2308</a>]</span>; <span>[<a href="#RFC9520" class="cite xref">RFC9520</a>]</span>).  A negative answer to a
+refresh is a completed lookup, not a timeout.  For a retained
+candidate, the earliest expiry among the alias, SVCB, and address
+RRsets actually used limits its freshness.  Copying it into a
+forwarding table does not refresh it.  TTL expiry does not require
+closing an established CL session or deleting a bundle.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">If refresh fails during disruption, explicit policy governs continued
+use of an expired result.  Endpoints or administrative control may
+have changed.  This differs from a resolver serving stale DNS data
+under <span>[<a href="#RFC8767" class="cite xref">RFC8767</a>]</span>.  A signature has its own validity period, which also
+limits the TTL of authenticated data (<span><a href="https://rfc-editor.org/rfc/rfc4035#section-5.3.1" class="relref">Section 5.3.1</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>;
+<span><a href="https://rfc-editor.org/rfc/rfc4035#section-5.3.3" class="relref">Section 5.3.3</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>).  Retention does not extend that period.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="locally-served">
@@ -1777,25 +1751,26 @@ that validity period (<a href="#bpa-validation" class="auto internal xref">Secti
         <h3 id="name-locally-served-namespaces">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-locally-served-namespaces" class="section-name selfRef">Locally Served Namespaces</a>
         </h3>
-<p id="section-4.3-1">Local discovery under <code>0.ipn.arpa.</code> or an Experimental Use allocator
-subtree (<a href="#publication-restrictions" class="auto internal xref">Section 7.2</a>) requires explicit DNS
-configuration.  A resolver can serve the local zone itself or send
-queries to a configured server for that subtree.  This document
-requests neither automatic resolver behavior nor additions to the
-IANA "Locally-Served DNS Zones" registry <span>[<a href="#RFC6303" class="cite xref">RFC6303</a>]</span>.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
-<p id="section-4.3-2">The signed public hierarchy can authenticate the absence of a name in
-public DNS, but not a conflicting local answer.  A validator can
-authenticate a signed local zone with a configured local trust anchor
-(<span><a href="https://rfc-editor.org/rfc/rfc6303#section-7" class="relref">Section 7</a> of [<a href="#RFC6303" class="cite xref">RFC6303</a>]</span>; for nested anchors, see
-<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.10" class="relref">Section 5.10</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>).  The trust configuration belongs where
-validation takes place: at the trusted resolver (<a href="#bpa-validation" class="auto internal xref">Section 5.2.1</a>)
-or at a BP Agent that validates independently.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.3-3">A deployment can accept unsigned local data under explicit policy;
-that is not successful DNSSEC validation.  Administrators should scope
-local resolution and trust settings to the relevant subtrees, not to
-all of ipn.arpa.  Queries should stay within that scope even when local
-resolution fails.  Public fallback cannot supply the local data and
-can disclose the queried identifiers (<span>[<a href="#RFC6303" class="cite xref">RFC6303</a>]</span>; <a href="#privacy" class="auto internal xref">Section 5.4</a>).<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">Local discovery for allocator zero or an Experimental Use Allocator
+Identifier (<a href="#publication-restrictions" class="auto internal xref">Section 7.2</a>) requires explicit DNS
+configuration.  A resolver can serve the subtree locally or send
+queries to a configured server.  This draft requests neither automatic
+resolver behavior nor additions to the IANA "Locally-Served DNS Zones"
+registry <span>[<a href="#RFC6303" class="cite xref">RFC6303</a>]</span>.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-2">The signed public hierarchy can authenticate the absence of a public
+name, not a conflicting local answer.  A validator can authenticate a
+signed local zone with a configured local trust anchor
+(<span><a href="https://rfc-editor.org/rfc/rfc6303#section-7" class="relref">Section 7</a> of [<a href="#RFC6303" class="cite xref">RFC6303</a>]</span>; <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.10" class="relref">Section 5.10</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>).  Configure
+trust where validation occurs, including at an independently validating
+BP Agent.  Explicit policy can accept unsigned local data; that is not
+successful DNSSEC validation.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">Scope local trust and resolution to the relevant subtree, not all of
+bp7.arpa.  Keep queries within that scope even if local resolution
+fails.  Public fallback cannot supply local data and can disclose the
+queried identifiers (<span>[<a href="#RFC6303" class="cite xref">RFC6303</a>]</span>; <a href="#privacy" class="auto internal xref">Section 5.3</a>).  Partition DNS caches
+by local network or flush them on network changes
+(<span><a href="https://rfc-editor.org/rfc/rfc9460#section-12" class="relref">Section 12</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).  A retained local candidate is usable
+only in the DNS view and trust context that produced it.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="managing-allocator-ranges">
@@ -1803,50 +1778,43 @@ can disclose the queried identifiers (<span>[<a href="#RFC6303" class="cite xref
         <h3 id="name-managing-allocator-ranges">
 <a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-managing-allocator-ranges" class="section-name selfRef">Managing Allocator Ranges</a>
         </h3>
-<p id="section-4.4-1">An Allocator can hold a range of Allocator Identifiers
-(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.2.1" class="relref">Section 3.2.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).  Each identifier has a separate name
-under <code>ipn.arpa.</code>; DNS has no numeric-range syntax.  An agency that
-wants to keep discovery records in its existing zone can request one
-parent-side DNAME per identifier (<a href="#provisioning-alternatives" class="auto internal xref">Section 7.3.2</a>).<a href="#section-4.4-1" class="pilcrow">¶</a></p>
-<p id="section-4.4-2">For example, the agency in <a href="#examples" class="auto internal xref">Section 3.3</a> also holds identifiers 974848
-and 974849.  The <code>ipn.arpa.</code> operator publishes:<a href="#section-4.4-2" class="pilcrow">¶</a></p>
-<div class="lang-dns sourcecode" id="section-4.4-3">
+<p id="section-4.4-1">Each identifier in an allocator range has its own name beneath
+<code>bp7.arpa.</code> (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.2.1" class="relref">Section 3.2.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).  In this example, the
+agency requests one parent-side DNAME per identifier to keep both
+subtrees in its existing zone (<a href="#provisioning-alternatives" class="auto internal xref">Section 7.3.2</a>):<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<div class="lang-dns sourcecode" id="section-4.4-2">
 <pre>
-$ORIGIN ipn.arpa.
+$ORIGIN bp7.arpa.
 $TTL 3600
 974848 IN DNAME 974848.space-agency.example.
 974849 IN DNAME 974849.space-agency.example.
-</pre><a href="#section-4.4-3" class="pilcrow">¶</a>
+</pre><a href="#section-4.4-2" class="pilcrow">¶</a>
 </div>
-<p id="section-4.4-4">The agency publishes both sets of records in its existing
-<code>space-agency.example.</code> zone.  Neither DNAME target needs to be a
-zone cut.  The relay names below are relative to the agency's zone
-(<a href="#relay-addresses" class="auto internal xref">Figure 1</a>).<a href="#section-4.4-4" class="pilcrow">¶</a></p>
-<div class="lang-dns sourcecode" id="section-4.4-5">
+<p id="section-4.4-3">Neither target needs to be a zone cut.  Relay names are relative to
+the agency's zone.  Here relay-a also listens on TCP port 4557.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+<div class="lang-dns sourcecode" id="section-4.4-4">
 <pre>
 $ORIGIN space-agency.example.
 $TTL 3600
 ; ipn:974848.2.345
-_dtn-bundle._tcp.2.974848 IN SRV 10 1 4556 relay-a
-_dtn-bundle._tcp.2.974848 IN SRV 10 1 4556 relay-b
+_ipn.2.974848 IN SVCB 1 relay-a ( mandatory=tcpclv4 tcpclv4
+    port=4557 bp-node-id="ipn:978879.101.0" )
+_ipn.2.974848 IN SVCB 2 relay-b ( mandatory=tcpclv4 tcpclv4
+    bp-node-id="ipn:978879.102.0" )
 ; ipn:974849.2.345
-_dtn-bundle._tcp.2.974849 IN SRV 10 1 4556 relay-a
-_dtn-bundle._tcp.2.974849 IN SRV 10 1 4556 relay-b
-</pre><a href="#section-4.4-5" class="pilcrow">¶</a>
+_ipn.2.974849 IN SVCB 1 relay-b ( mandatory=tcpclv4 tcpclv4
+    bp-node-id="ipn:978879.102.0" )
+_ipn.2.974849 IN SVCB 2 relay-a ( mandatory=tcpclv4 tcpclv4
+    bp-node-id="ipn:978879.101.0" )
+</pre><a href="#section-4.4-4" class="pilcrow">¶</a>
 </div>
-<p id="section-4.4-6">For <code>ipn:974848.2.345</code>, the BP Agent queries for SRV at
-<code>_dtn-bundle._tcp.2.974848.ipn.arpa.</code> (<a href="#tcpcl-binding" class="auto internal xref">Section 3.2</a>).  DNS
-substitutes <code>974848.space-agency.example.</code> for the matching suffix and
-continues the lookup at
-<code>_dtn-bundle._tcp.2.974848.space-agency.example.</code>.  A DNAME redirects
-descendants of its owner; it does not redirect the owner itself
-(<span>[<a href="#RFC6672" class="cite xref">RFC6672</a>]</span>).<a href="#section-4.4-6" class="pilcrow">¶</a></p>
-<p id="section-4.4-7">Distinct target names keep node 2 in each allocator space distinct,
-even though both use the same relays.  Using the allocator number as a
-label is a convenience.  If both DNAMEs had the same target, both
-queries would reach the same SRV owner.<a href="#section-4.4-7" class="pilcrow">¶</a></p>
-<p id="section-4.4-8">Tools such as BIND's <code>$GENERATE</code> directive <span>[<a href="#BIND-ARM" class="cite xref">BIND-ARM</a>]</span> can abbreviate
-repetitive zone-file entries.  They produce ordinary DNS records.<a href="#section-4.4-8" class="pilcrow">¶</a></p>
+<p id="section-4.4-5">For <code>ipn:974848.2.345</code>, DNS redirects <code>_ipn.2.974848.bp7.arpa.</code> to
+<code>_ipn.2.974848.space-agency.example.</code>.  Its preferred offer leads to
+<code>relay-a.space-agency.example.</code> on TCP 4557 (<a href="#relay-addresses" class="auto internal xref">Figure 1</a>).
+DNAME redirects descendants, not its owner <span>[<a href="#RFC6672" class="cite xref">RFC6672</a>]</span>.  Distinct
+target names keep the two node-2 service owners distinct.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+<p id="section-4.4-6">DNS has no numeric-range syntax.  Tools such as BIND's <code>$GENERATE</code>
+directive <span>[<a href="#BIND-ARM" class="cite xref">BIND-ARM</a>]</span> produce ordinary records.<a href="#section-4.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1858,16 +1826,57 @@ repetitive zone-file entries.  They produce ordinary DNS records.<a href="#secti
       </h2>
 <div id="forwarding-policy">
 <section id="section-5.1">
-        <h3 id="name-authentication-and-forwardi">
-<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-authentication-and-forwardi" class="section-name selfRef">Authentication and Forwarding Policy</a>
+        <h3 id="name-ingress-selection-and-peer-">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-ingress-selection-and-peer-" class="section-name selfRef">Ingress Selection and Peer Authentication</a>
         </h3>
-<p id="section-5.1-1">DNSSEC authenticates DNS data (<a href="#dnssec" class="auto internal xref">Section 5.2</a>), not the live session peer.
-The CL specification and configured security policy govern peer
-authentication (<a href="#cl-peer-identity" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1-1" class="pilcrow">¶</a></p>
-<p id="section-5.1-2">A BP Agent uses DNS-derived forwarding information according to its
-configured forwarding policy.  That policy may permit automatic use
-of authenticated discovery mappings, subject to the security
-requirements of the applicable CL.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.1-1">Before forwarding, the BP Agent <span class="bcp14">MUST</span> verify that the selected ingress
+is authorized for the original IPN destination
+(<span><a href="https://rfc-editor.org/rfc/rfc9460#section-12" class="relref">Section 12</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).
+An alias changes where to look, not the service being authenticated
+(<span><a href="https://rfc-editor.org/rfc/rfc9460#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).  The BP Agent also checks that the live
+peer meets the CL's authentication requirements and configured policy.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-2">Under configured forwarding policy, a validated discovery chain can
+bind the original FQNN to a specific ingress.  Independent trusted
+configuration can establish the same binding.
+A certificate matching a host name or Node ID learned solely from
+untrusted DNS does not establish authority for the destination.
+Conversely, authenticating the DNS data does not authenticate the peer.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+<div id="cl-peer-identity">
+<section id="section-5.1.1">
+          <h4 id="name-tcpclv4-peer-identity">
+<a href="#section-5.1.1" class="section-number selfRef">5.1.1. </a><a href="#name-tcpclv4-peer-identity" class="section-name selfRef">TCPCLv4 Peer Identity</a>
+          </h4>
+<p id="section-5.1.1-1">In <a href="#examples" class="auto internal xref">Section 3.5</a>, the validated offer for relay-a binds destination
+<code>ipn:978879.2.345</code> to the expected peer Node ID <code>ipn:978879.101.0</code>.
+To use that binding, the BP Agent <span class="bcp14">MUST</span> perform both checks:<a href="#section-5.1.1-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-5.1.1-2">
+<li id="section-5.1.1-2.1">
+              <p id="section-5.1.1-2.1.1">Compare the Node ID in the peer's SESS_INIT with <code>bp-node-id</code> in
+the selected record using the URI comparison rules in
+<span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>.  For IPN, compare all three decoded
+components, including the Service Number
+(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-6.4" class="relref">Section 6.4</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-5.1.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="section-5.1.1-2.2">
+              <p id="section-5.1.1-2.2.1">Authenticate the Node ID from SESS_INIT against the peer's
+certificate under <span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.4.4.3" class="relref">Section 4.4.4.3</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>.  The DNS value does
+not replace SESS_INIT as the certificate reference identifier.<a href="#section-5.1.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          </ol>
+<p id="section-5.1.1-3">A missing or different peer Node ID fails the first check even if the
+certificate authenticates another ID.  If TCPCL permits the session
+to continue with an unexpected ID, associate it with the ID received,
+not the one expected (<span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.6" class="relref">Section 4.6</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>).  A required TCPCL
+certificate check that fails still terminates the session.<a href="#section-5.1.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1.1-4">When policy calls for network-level authentication, the authorized
+relay hostname supplies the DNS-ID reference identifier
+(<span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.4.4.2" class="relref">Section 4.4.4.2</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>).  In this example, TLS server_name, if
+sent, names <code>relay-a.space-agency.example</code>, not the underscored query
+name (<span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.4.3" class="relref">Section 4.4.3</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>).  An alias or address change does
+not by itself change the expected Node ID or hostname.  Retrying
+another offer does not relax TLS or peer checks.<a href="#section-5.1.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
 </section>
 </div>
 <div id="dnssec">
@@ -1875,106 +1884,57 @@ requirements of the applicable CL.<a href="#section-5.1-2" class="pilcrow">¶</a
         <h3 id="name-dnssec">
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-dnssec" class="section-name selfRef">DNSSEC</a>
         </h3>
-<p id="section-5.2-1">Forged discovery information can redirect connection attempts and
-bundle transfers to an endpoint an attacker selects.  DNSSEC
-<span>[<a href="#RFC9364" class="cite xref">RFC9364</a>]</span> provides data origin authentication and integrity, not a
-guarantee of service availability (see also <span><a href="https://rfc-editor.org/rfc/rfc6116#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC6116" class="cite xref">RFC6116</a>]</span>
-on ENUM).<a href="#section-5.2-1" class="pilcrow">¶</a></p>
-<p id="section-5.2-2">Operators publishing discovery data for this mechanism in the public
-DNS <span class="bcp14">SHOULD</span> provide DNSSEC authentication of that data, including the
-necessary chain of trust.  This includes every RRset used for discovery,
-even outside ipn.arpa: aliases and redirections (CNAME, DNAME, or SVCB
-AliasMode), service and connection parameters (such as SRV or SVCB
-ServiceMode), and addresses.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
-<p id="section-5.2-3">Signing ipn.arpa (<a href="#creation-of-ipn-arpa" class="auto internal xref">Section 7.1</a>) does not authenticate data
-in delegated zones or external target namespaces.  Likewise, validating
-a service RRset does not authenticate address RRsets supplied with it.
-A CNAME synthesized from a validated DNAME needs no signature of its
-own.  The validator checks the substitution
-(<span><a href="https://rfc-editor.org/rfc/rfc6672#section-5.3.1" class="relref">Section 5.3.1</a> of [<a href="#RFC6672" class="cite xref">RFC6672</a>]</span>).<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-1">Forged discovery data can redirect connections and bundle transfers.
+DNSSEC <span>[<a href="#RFC9364" class="cite xref">RFC9364</a>]</span> authenticates data origin and integrity, not service
+availability (see also <span><a href="https://rfc-editor.org/rfc/rfc6116#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC6116" class="cite xref">RFC6116</a>]</span> on ENUM).<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">Operators publishing public discovery data <span class="bcp14">SHOULD</span> provide DNSSEC
+authentication of that data, including its chain of trust.  This
+covers every RRset used: CNAME, DNAME, SVCB (in either mode), and
+addresses, including data outside bp7.arpa.  Signing the parent does
+not authenticate child or external zones.  Validating SVCB does not
+authenticate accompanying address RRsets.  A CNAME synthesized from a
+validated DNAME needs no signature of its own; the validator checks
+the substitution (<span><a href="https://rfc-editor.org/rfc/rfc6672#section-5.3.1" class="relref">Section 5.3.1</a> of [<a href="#RFC6672" class="cite xref">RFC6672</a>]</span>).<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 <div id="bpa-validation">
 <section id="section-5.2.1">
           <h4 id="name-validation-by-bp-agents">
 <a href="#section-5.2.1" class="section-number selfRef">5.2.1. </a><a href="#name-validation-by-bp-agents" class="section-name selfRef">Validation by BP Agents</a>
           </h4>
-<p id="section-5.2.1-1">BP Agents using public DNS discovery <span class="bcp14">SHOULD</span> use DNSSEC validation,
-either locally or through a trusted validating resolver.  When a BP
-Agent relies on validation by another resolver, the resolver and the
-channel to it need to satisfy the trust requirements of
-<span><a href="https://rfc-editor.org/rfc/rfc4035#section-4.9.3" class="relref">Section 4.9.3</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>.<a href="#section-5.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-1">BP Agents using public discovery <span class="bcp14">SHOULD</span> use DNSSEC validation, either
+locally or through a trusted validating resolver.  The resolver and
+the channel to it need to meet <span><a href="https://rfc-editor.org/rfc/rfc4035#section-4.9.3" class="relref">Section 4.9.3</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span> when the
+BP Agent relies on that resolver for validation.<a href="#section-5.2.1-1" class="pilcrow">¶</a></p>
 <p id="section-5.2.1-2"><span><a href="https://rfc-editor.org/rfc/rfc4035#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span> distinguishes secure, insecure, bogus, and
-indeterminate RRsets.  Insecure means the validator has established
-that no chain of trust reaches the RRset from any configured trust
-anchor, for example through proof of an unsigned delegation.  An
-insecure RRset can still have signatures.  Missing signatures where
-a secure chain requires them can make the result bogus.  If the
-validator cannot determine whether to expect signatures, the status
-is indeterminate.<a href="#section-5.2.1-2" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-3">A BP Agent may not know the resolver's validation result.  A missing
-authentication indication does not establish that an RRset is insecure.
-The BP Agent's configured policy governs acceptance of insecure results
-and results whose status it does not know.<a href="#section-5.2.1-3" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-4">A known validation failure is a failure of that discovery path
-(<a href="#discovery-results" class="auto internal xref">Section 4.1</a>).  It should not trigger automatic acceptance
-of the same data through an unvalidated path.  The BP Agent can still
-retrieve DNSSEC data for independent validation.  For local trust
-configuration, see <a href="#locally-served" class="auto internal xref">Section 4.3</a>.<a href="#section-5.2.1-4" class="pilcrow">¶</a></p>
+indeterminate RRsets.  An insecure result means the validator has
+established that no chain reaches the RRset from any configured trust
+anchor, for example at a proven unsigned delegation.  Signatures can
+still be present.  Missing required signatures can make a result
+bogus.  Indeterminate means the validator cannot tell whether to
+expect signatures.<a href="#section-5.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-3">A missing authentication indication does not tell the BP Agent which
+state applies.  Configured policy governs acceptance of insecure data
+and results whose status is unknown to the application, subject to
+<a href="#forwarding-policy" class="auto internal xref">Section 5.1</a>.  A known validation failure is a failure of
+that discovery path; it is not a reason to accept the same data
+without validation.  A BP Agent can retrieve data for independent
+validation.  <a href="#locally-served" class="auto internal xref">Section 4.3</a> addresses local trust.<a href="#section-5.2.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
-</section>
-</div>
-<div id="cl-peer-identity">
-<section id="section-5.3">
-        <h3 id="name-convergence-layer-peer-iden">
-<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-convergence-layer-peer-iden" class="section-name selfRef">Convergence-Layer Peer Identity</a>
-        </h3>
-<p id="section-5.3-1">For TCPCLv4, <span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.4" class="relref">Section 4.4</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span> specifies session security.  In
-Example A (<a href="#examples" class="auto internal xref">Section 3.3</a>), three identifiers have different roles:<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.3-2.1">
-            <p id="section-5.3-2.1.1"><code>_dtn-bundle._tcp.2.978879.ipn.arpa.</code> is the SRV query name.  It
-comes from the destination FQNN.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.3-2.2">
-            <p id="section-5.3-2.2.1">If the BP Agent selects <code>relay-a.space-agency.example.</code>, it resolves
-that SRV Target to establish the TCP connection.  When policy calls
-for network-level authentication, that host name is the DNS-ID
-reference identifier (<span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.4.4.2" class="relref">Section 4.4.4.2</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>).  If the TLS
-client sends the server_name extension, it uses the relay host name,
-not the query name (<span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.4.3" class="relref">Section 4.4.3</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span>).<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.3-2.3">
-            <p id="section-5.3-2.3.1">The relay can supply its own Node ID in SESS_INIT.  The DNS-ID check
-does not authenticate that Node ID, and discovery supplies no
-expected peer Node ID.  <span><a href="https://rfc-editor.org/rfc/rfc9174#section-4.6" class="relref">Section 4.6</a> of [<a href="#TCPCL" class="cite xref">TCPCL</a>]</span> specifies how to
-handle absent, unexpected, or unauthenticated peer Node IDs.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-5.3-3">The bundle's destination EID remains <code>ipn:978879.2.345</code>.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="privacy">
-<section id="section-5.4">
-        <h3 id="name-privacy">
-<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-privacy" class="section-name selfRef">Privacy</a>
+<section id="section-5.3">
+        <h3 id="name-privacy-and-resource-consum">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-privacy-and-resource-consum" class="section-name selfRef">Privacy and Resource Consumption</a>
         </h3>
-<p id="section-5.4-1">Public records can associate destination identifiers with services,
-relays, and addresses (<a href="#shared-ingress" class="auto internal xref">Section 3.3.3</a>).  Queries can reveal to
-resolvers and other observers which destinations a BP Agent tries to
-reach and when.  DNSSEC does not provide confidentiality.  <span>[<a href="#RFC9076" class="cite xref">RFC9076</a>]</span>
-discusses resolver selection and encrypted DNS transports;
-<a href="#locally-served" class="auto internal xref">Section 4.3</a> covers containment of local queries.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="resource-consumption">
-<section id="section-5.5">
-        <h3 id="name-resource-consumption">
-<a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-resource-consumption" class="section-name selfRef">Resource Consumption</a>
-        </h3>
-<p id="section-5.5-1">Traffic for many distinct FQNNs can consume resolver, memory, and
+<p id="section-5.3-1">Public records link destinations to ingress addresses and, when
+<code>bp-node-id</code> is present, to a relay's BP identity.  They need not
+expose onward routes or contacts (<a href="#examples" class="auto internal xref">Section 3.5</a>).  Queries can reveal
+which destinations a BP Agent tries to reach and when.  DNSSEC does
+not provide confidentiality <span>[<a href="#RFC9076" class="cite xref">RFC9076</a>]</span>.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">Traffic for many distinct FQNNs can consume resolver, memory, and
 connection resources.  Implementations <span class="bcp14">SHOULD</span> bound outstanding
-discovery work, retained discovery state, and connection attempts,
-for example with resolver, queue, and connection limits.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
+discovery work, retained discovery state, and connection attempts.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1984,12 +1944,11 @@ for example with resolver, queue, and connection limits.<a href="#section-5.5-1"
       <h2 id="name-iab-considerations">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-iab-considerations" class="section-name selfRef">IAB Considerations</a>
       </h2>
-<p id="section-6-1">This document requests IAB approval for ipn.arpa as an infrastructure
-namespace under <span><a href="https://rfc-editor.org/rfc/rfc3172#section-3" class="relref">Section 3</a> of [<a href="#RFC3172" class="cite xref">RFC3172</a>]</span>.  The two 32-bit components
-of an FQNN, the Allocator Identifier and Node Number, determine the
-DNS base name for discovery (<a href="#discovery-model" class="auto internal xref">Section 3.1</a>).  The precedent is
-e164.arpa: an ENUM client derives a name from an E.164 telephone
-number and queries it for NAPTR records <span>[<a href="#RFC6116" class="cite xref">RFC6116</a>]</span>.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-1">This document requests IAB approval under <span><a href="https://rfc-editor.org/rfc/rfc3172#section-3" class="relref">Section 3</a> of [<a href="#RFC3172" class="cite xref">RFC3172</a>]</span> for
+<code>bp7.arpa.</code> as an infrastructure namespace for DNS discovery using
+BPv7 identifiers under a shared allocator hierarchy.  This draft
+defines its IPN mapping (<a href="#discovery-model" class="auto internal xref">Section 3.1</a>).  The precedent is
+e164.arpa, where ENUM derives DNS names from E.164 numbers <span>[<a href="#RFC6116" class="cite xref">RFC6116</a>]</span>.<a href="#section-6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
@@ -1997,22 +1956,22 @@ number and queries it for NAPTR records <span>[<a href="#RFC6116" class="cite xr
       <h2 id="name-iana-considerations">
 <a href="#section-7" class="section-number selfRef">7. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
-<div id="creation-of-ipn-arpa">
+<div id="creation-of-bp7-arpa">
 <section id="section-7.1">
-        <h3 id="name-creation-of-ipnarpa">
-<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-creation-of-ipnarpa" class="section-name selfRef">Creation of ipn.arpa</a>
+        <h3 id="name-creation-of-bp7arpa">
+<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-creation-of-bp7arpa" class="section-name selfRef">Creation of bp7.arpa</a>
         </h3>
 <p id="section-7.1-1">Following IAB approval under <span><a href="https://rfc-editor.org/rfc/rfc3172#section-3" class="relref">Section 3</a> of [<a href="#RFC3172" class="cite xref">RFC3172</a>]</span>, IANA is
-requested to add ipn.arpa to the arpa domain for names derived from
-FQNNs (<a href="#discovery-model" class="auto internal xref">Section 3.1</a>).<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+requested to create <code>bp7.arpa.</code> in <code>arpa.</code> and add it to the .ARPA
+Zone Management listing.  Its usage is DNS discovery for BPv7
+identifiers under the shared allocator hierarchy; the reference is
+this document.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 <p id="section-7.1-2">IANA is requested to arrange ongoing administration, including request
 processing (<a href="#allocator-dns-provisioning" class="auto internal xref">Section 7.3</a>), as approved by the IAB.
-The ipn.arpa operator provisions and operates the zone; IANA need not
-operate the authoritative servers itself.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
-<p id="section-7.1-3">The ipn.arpa operator <span class="bcp14">MUST</span> sign the public ipn.arpa zone using DNSSEC
-and maintain a chain of trust through the arpa zone.  For the
-recommendation to operators of delegated zones and other namespaces,
-see <a href="#dnssec" class="auto internal xref">Section 5.2</a>.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+The bp7.arpa operator provisions and operates the zone; IANA need not
+operate the authoritative servers itself.  The operator <span class="bcp14">MUST</span> sign the
+public bp7.arpa zone with DNSSEC and maintain a chain of trust through
+<code>arpa.</code>.  For the recommendation to other operators, see <a href="#dnssec" class="auto internal xref">Section 5.2</a>.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="publication-restrictions">
@@ -2020,59 +1979,36 @@ see <a href="#dnssec" class="auto internal xref">Section 5.2</a>.<a href="#secti
         <h3 id="name-publication-restrictions">
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-publication-restrictions" class="section-name selfRef">Publication Restrictions</a>
         </h3>
-<p id="section-7.2-1">This document excludes two sets of names from public DNS discovery.
-The restrictions do not change any allocation or its Bundle Protocol
-semantics under <span>[<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>.  At or beneath each restricted name,
-they cover discovery records, NS delegations to servers that publish
-such records, and CNAME or DNAME redirections that expose discovery
-data elsewhere in the global DNS.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
-<p id="section-7.2-2">The public ipn.arpa zone omits these allocator names and their
-descendants.  Queries for them receive ordinary DNS negative answers
-with normal DNSSEC processing.  For home.arpa, an insecure
-public delegation accommodates validators without local trust
-configuration (<span><a href="https://rfc-editor.org/rfc/rfc8375#section-6.2" class="relref">Section 6.2</a> of [<a href="#RFC8375" class="cite xref">RFC8375</a>]</span>; <span><a href="https://rfc-editor.org/rfc/rfc8375#section-7" class="relref">Section 7</a> of [<a href="#RFC8375" class="cite xref">RFC8375</a>]</span>);
-this document requests no such delegation.  See <a href="#locally-served" class="auto internal xref">Section 4.3</a>
-for local resolution and trust configuration.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
-<div id="allocator-zero">
-<section id="section-7.2.1">
-          <h4 id="name-allocator-identifier-zero">
-<a href="#section-7.2.1" class="section-number selfRef">7.2.1. </a><a href="#name-allocator-identifier-zero" class="section-name selfRef">Allocator Identifier Zero</a>
-          </h4>
-<p id="section-7.2.1-1">Allocator Identifier zero denotes the Default Allocator
-(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.2.2" class="relref">Section 3.2.2</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).  Public DNS discovery for its FQNNs is
-outside this document's scope.  A populated <code>0.ipn.arpa.</code> zone
-<span class="bcp14">MUST NOT</span> be published in the public ipn.arpa hierarchy.  Local
-resolvers or servers <span class="bcp14">MAY</span> serve it authoritatively, as with the reverse
-zones for <span>[<a href="#RFC1918" class="cite xref">RFC1918</a>]</span> private address space
-(<span><a href="https://rfc-editor.org/rfc/rfc6303#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC6303" class="cite xref">RFC6303</a>]</span>).<a href="#section-7.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-7.2.1-2">The restriction covers assigned Node Numbers as well as Private Use
-Node Numbers 1 through 16383 (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-3.4.3" class="relref">Section 3.4.3</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>) and Node
-Numbers 2097152 through 268435455 reserved for Private or Experimental
-Use (<span><a href="https://rfc-editor.org/rfc/rfc7116#section-3.2.1" class="relref">Section 3.2.1</a> of [<a href="#RFC7116" class="cite xref">RFC7116</a>]</span>; <span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.2" class="relref">Section 9.2</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).
-Public support would require administration and delegation procedures
-for existing assignments and a way to handle private ranges and
-locally served data.<a href="#section-7.2.1-2" class="pilcrow">¶</a></p>
-<p id="section-7.2.1-3">Note to the Working Group (to be removed before publication as an
-RFC): The working group can reconsider public DNS support for
-Allocator Identifier zero if it chooses to take on that scope.<a href="#section-7.2.1-3" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="experimental-allocators">
-<section id="section-7.2.2">
-          <h4 id="name-experimental-use-allocator-">
-<a href="#section-7.2.2" class="section-number selfRef">7.2.2. </a><a href="#name-experimental-use-allocator-" class="section-name selfRef">Experimental Use Allocator Identifiers</a>
-          </h4>
-<p id="section-7.2.2-1"><span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.1" class="relref">Section 9.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span> designates Allocator Identifiers 1073741824
-through 2147483647 (0x40000000 through 0x7FFFFFFF) as Experimental
-Use.  Independent experiments can reuse these identifiers
-(<span><a href="https://rfc-editor.org/rfc/rfc8126#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>), so no single public mapping can
-represent them all.<a href="#section-7.2.2-1" class="pilcrow">¶</a></p>
-<p id="section-7.2.2-2">For each Experimental Use Allocator Identifier A, a populated subtree
-beneath <code>A.ipn.arpa.</code> <span class="bcp14">MUST NOT</span> be published in the public ipn.arpa
-hierarchy.  Local DNS resolvers or servers <span class="bcp14">MAY</span> serve names beneath
-<code>A.ipn.arpa.</code> within the scope of an experiment.<a href="#section-7.2.2-2" class="pilcrow">¶</a></p>
-</section>
-</div>
+<p id="section-7.2-1">A populated <code>0.bp7.arpa.</code> subtree <span class="bcp14">MUST NOT</span> be published in the public
+bp7.arpa hierarchy.  The same prohibition applies to each allocator
+subtree for an Experimental Use Allocator Identifier.  It covers
+records at or beneath the allocator name, NS delegations, and
+redirections (including CNAME, DNAME, and SVCB AliasMode) that would
+expose discovery data.  The public zone omits these names.  Queries
+receive ordinary negative answers with normal DNSSEC processing.
+This draft does not request an insecure delegation like that for
+home.arpa (<span><a href="https://rfc-editor.org/rfc/rfc8375#section-6.2" class="relref">Section 6.2</a> of [<a href="#RFC8375" class="cite xref">RFC8375</a>]</span>; <span><a href="https://rfc-editor.org/rfc/rfc8375#section-7" class="relref">Section 7</a> of [<a href="#RFC8375" class="cite xref">RFC8375</a>]</span>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.2-2">These are discovery restrictions, not changes to <span>[<a href="#RFC9758" class="cite xref">RFC9758</a>]</span> or to any
+allocation.  Local DNS <span class="bcp14">MAY</span> serve the following subtrees within the
+intended scope (<a href="#locally-served" class="auto internal xref">Section 4.3</a>):<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7.2-3.1">
+            <p id="section-7.2-3.1.1">Zero is the Default Allocator.  The restriction covers assigned Node
+Numbers, Private Use Node Numbers 1 through 16383, and Node Numbers
+2097152 through 268435455 reserved for Private or Experimental Use
+(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.2" class="relref">Section 9.2</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>; <span><a href="https://rfc-editor.org/rfc/rfc7116#section-3.2.1" class="relref">Section 3.2.1</a> of [<a href="#RFC7116" class="cite xref">RFC7116</a>]</span>).  Public
+support would need procedures for existing node allocations, private
+ranges, and local data.  Local service is analogous to reverse zones
+for <span>[<a href="#RFC1918" class="cite xref">RFC1918</a>]</span> addresses (<span><a href="https://rfc-editor.org/rfc/rfc6303#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC6303" class="cite xref">RFC6303</a>]</span>).<a href="#section-7.2-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-7.2-3.2">
+            <p id="section-7.2-3.2.1">Experimental Use Allocator Identifiers are 1073741824 through
+2147483647 inclusive (0x40000000 through 0x7FFFFFFF;
+<span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.1" class="relref">Section 9.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).  Independent experiments can reuse them
+(<span><a href="https://rfc-editor.org/rfc/rfc8126#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>); no one public mapping represents them
+all.<a href="#section-7.2-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
 </section>
 </div>
 <div id="allocator-dns-provisioning">
@@ -2080,23 +2016,15 @@ hierarchy.  Local DNS resolvers or servers <span class="bcp14">MAY</span> serve 
         <h3 id="name-allocator-dns-provisioning">
 <a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-allocator-dns-provisioning" class="section-name selfRef">Allocator DNS Provisioning</a>
         </h3>
-<p id="section-7.3-1">IANA and the ipn.arpa operator are requested to maintain a procedure
-that links each provisioning request for <code>A.ipn.arpa.</code> to the entry
-for Allocator Identifier A in the "'ipn' Scheme URI Allocator
-Identifiers" registry
-(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.1" class="relref">Section 9.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).  They determine the request interface,
-storage format, and presentation of provisioning information.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
-<p id="section-7.3-2">A requester can seek DNS provisioning at assignment or later.  An
-allocator assignment remains valid and usable without a DNS entry.
-Only Allocator Identifiers assigned for operational use are eligible
-for public provisioning.  This excludes Allocator Identifier zero
-(<a href="#allocator-zero" class="auto internal xref">Section 7.2.1</a>), Experimental Use Allocator Identifiers
-(<a href="#experimental-allocators" class="auto internal xref">Section 7.2.2</a>), unassigned or reserved identifiers,
-and the Example Range, 974848 through 978943
-(<span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.1" class="relref">Section 9.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).<a href="#section-7.3-2" class="pilcrow">¶</a></p>
-<p id="section-7.3-3">The allocator's authorized DNS administrators manage node-level records
-and further delegations.  Neither IANA nor the ipn.arpa operator needs
-to provision individual Node Numbers.<a href="#section-7.3-3" class="pilcrow">¶</a></p>
+<p id="section-7.3-1">IANA and the bp7.arpa operator are requested to maintain a procedure
+that links each request for <code>A.bp7.arpa.</code> to A's entry in the "'ipn'
+Scheme URI Allocator Identifiers" registry (<span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.1" class="relref">Section 9.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span>).
+They determine the interface, storage format, and presentation.  DNS
+provisioning is optional at assignment or later.  An assignment remains
+valid without it.  Only identifiers assigned for operational use are
+eligible for public provisioning.  The exclusions in
+<a href="#publication-restrictions" class="auto internal xref">Section 7.2</a> apply.  Unassigned or reserved identifiers
+and the Example Range (974848 through 978943) also do not qualify.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 <div id="request-authorization">
 <section id="section-7.3.1">
           <h4 id="name-request-authorization">
@@ -2105,10 +2033,9 @@ to provision individual Node Numbers.<a href="#section-7.3-3" class="pilcrow">¶
 <p id="section-7.3.1-1">Requests to create, update, or remove NS, DNAME, or DS records for an
 eligible Allocator Identifier are subject to the same administrative
 authority and requester-verification procedures that IANA applies to
-changes to the corresponding entry in the "'ipn' Scheme URI Allocator
-Identifiers" registry.  DNS provisioning changes do not themselves
-require a new review of the numeric allocation.  The same procedures
-apply to a conversion between NS delegation and DNAME redirection.<a href="#section-7.3.1-1" class="pilcrow">¶</a></p>
+changes to the corresponding allocator registry entry.  This includes
+conversion between NS delegation and DNAME redirection.  DNS changes
+do not require a new review of the numeric allocation.<a href="#section-7.3.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="provisioning-alternatives">
@@ -2116,27 +2043,31 @@ apply to a conversion between NS delegation and DNAME redirection.<a href="#sect
           <h4 id="name-provisioning-alternatives">
 <a href="#section-7.3.2" class="section-number selfRef">7.3.2. </a><a href="#name-provisioning-alternatives" class="section-name selfRef">Provisioning Alternatives</a>
           </h4>
-<p id="section-7.3.2-1">A requester chooses one parent-zone configuration for <code>A.ipn.arpa.</code>:<a href="#section-7.3.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.3.2-1">One request can cover several identifiers in the requester's
+allocation.  For each identifier the requester specifies one parent
+configuration:<a href="#section-7.3.2-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-7.3.2-2">
             <dt id="section-7.3.2-2.1">NS delegation:</dt>
             <dd style="margin-left: 1.5em" id="section-7.3.2-2.2">
-              <p id="section-7.3.2-2.2.1">The requester supplies the domain names of the authoritative
-nameservers, any addresses needed for glue, and any DS records
-(<a href="#ds-management" class="auto internal xref">Section 7.3.3</a>).<a href="#section-7.3.2-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-7.3.2-2.2.1">The requester supplies the names of the authoritative servers,
+addresses needed for glue, and any DS records (<a href="#ds-management" class="auto internal xref">Section 7.3.3</a>).<a href="#section-7.3.2-2.2.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-7.3.2-2.3">DNAME redirection:</dt>
             <dd style="margin-left: 1.5em" id="section-7.3.2-2.4">
-              <p id="section-7.3.2-2.4.1">The requester supplies the fully qualified target domain name
+              <p id="section-7.3.2-2.4.1">The requester supplies the fully qualified target name
 (<a href="#managing-allocator-ranges" class="auto internal xref">Section 4.4</a>).<a href="#section-7.3.2-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-7.3.2-3">A parent-side DNAME cannot coexist with a delegation NS RRset or its
-DS records at the same name (<span><a href="https://rfc-editor.org/rfc/rfc6672#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC6672" class="cite xref">RFC6672</a>]</span>).<a href="#section-7.3.2-3" class="pilcrow">¶</a></p>
-<p id="section-7.3.2-4">One request can cover several identifiers in the requester's
-allocation.  It specifies the configuration for each identifier;
-each allocator name has its own parent-zone records.<a href="#section-7.3.2-4" class="pilcrow">¶</a></p>
+<p id="section-7.3.2-3">A parent-side DNAME cannot coexist with delegation NS or DS records at
+the same name (<span><a href="https://rfc-editor.org/rfc/rfc6672#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC6672" class="cite xref">RFC6672</a>]</span>).<a href="#section-7.3.2-3" class="pilcrow">¶</a></p>
+<p id="section-7.3.2-4">The allocator's authorized DNS administrators manage discovery
+records and further delegations.  Neither IANA nor the bp7.arpa
+operator provisions individual Node Numbers under these procedures.
+The operator checks requests under its published technical procedures.
+IANA's requirements for delegations <span>[<a href="#IANA-NS-REQS" class="cite xref">IANA-NS-REQS</a>]</span> provide
+background for NS requests; <span>[<a href="#RFC6672" class="cite xref">RFC6672</a>]</span> applies to DNAME redirection.<a href="#section-7.3.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="ds-management">
@@ -2144,30 +2075,133 @@ each allocator name has its own parent-zone records.<a href="#section-7.3.2-4" c
           <h4 id="name-ds-records-for-delegated-al">
 <a href="#section-7.3.3" class="section-number selfRef">7.3.3. </a><a href="#name-ds-records-for-delegated-al" class="section-name selfRef">DS Records for Delegated Allocator Zones</a>
           </h4>
-<p id="section-7.3.3-1">The ipn.arpa operator <span class="bcp14">MUST</span> support authenticated requests to add,
-update, and remove DS records for delegated allocator zones.
-<a href="#request-authorization" class="auto internal xref">Section 7.3.1</a> applies to these requests.  The child-zone
-operator coordinates signing-key changes that affect a parent DS
-record with updates to that record.  Support for DS does not require
-every delegated zone to be signed.<a href="#section-7.3.3-1" class="pilcrow">¶</a></p>
-<p id="section-7.3.3-2">DS records apply to NS delegations, not parent-side DNAMEs.  The
-ipn.arpa operator signs a DNAME as data in ipn.arpa.  Authentication
-of data at its target depends on the target namespace's own chain of
-trust.<a href="#section-7.3.3-2" class="pilcrow">¶</a></p>
+<p id="section-7.3.3-1">The bp7.arpa operator <span class="bcp14">MUST</span> support authenticated requests to add,
+update, and remove DS records for delegated allocator zones under
+<a href="#request-authorization" class="auto internal xref">Section 7.3.1</a>.  The child operator coordinates signing-key
+changes with any necessary parent DS updates.  This support does not
+require every delegated zone to be signed.<a href="#section-7.3.3-1" class="pilcrow">¶</a></p>
+<p id="section-7.3.3-2">DS management applies to NS delegations, not parent-side DNAMEs.
+The bp7.arpa operator signs a DNAME as data in its own zone.
+Authentication at the target depends on that namespace's chain of trust.<a href="#section-7.3.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="request-validation">
-<section id="section-7.3.4">
-          <h4 id="name-request-validation-and-allo">
-<a href="#section-7.3.4" class="section-number selfRef">7.3.4. </a><a href="#name-request-validation-and-allo" class="section-name selfRef">Request Validation and Allocation Review</a>
-          </h4>
-<p id="section-7.3.4-1"><span><a href="https://rfc-editor.org/rfc/rfc9758#section-9.1" class="relref">Section 9.1</a> of [<a href="#RFC9758" class="cite xref">RFC9758</a>]</span> governs numeric assignments, including
-Expert Review.  The ipn.arpa operator checks DNS provisioning requests
-under its published technical procedures.  IANA's requirements for
-delegations <span>[<a href="#IANA-NS-REQS" class="cite xref">IANA-NS-REQS</a>]</span> provide background for NS requests;
-<span>[<a href="#RFC6672" class="cite xref">RFC6672</a>]</span> specifies the DNS requirements for DNAME redirection.<a href="#section-7.3.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
+<div id="underscored-dns-node-name">
+<section id="section-7.4">
+        <h3 id="name-underscored-dns-node-name">
+<a href="#section-7.4" class="section-number selfRef">7.4. </a><a href="#name-underscored-dns-node-name" class="section-name selfRef">Underscored DNS Node Name</a>
+        </h3>
+<p id="section-7.4-1">IANA is requested to add this entry to "Underscored and Globally
+Scoped DNS Node Names" (<span>[<a href="#RFC8552" class="cite xref">RFC8552</a>]</span>; <span><a href="https://rfc-editor.org/rfc/rfc9460#section-11" class="relref">Section 11</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).
+The <code>ipn</code> URI scheme already exists.<a href="#section-7.4-1" class="pilcrow">¶</a></p>
+<span id="name-underscored-name-registrati"></span><table class="center" id="table-3">
+          <caption>
+<a href="#table-3" class="selfRef">Table 3</a>:
+<a href="#name-underscored-name-registrati" class="selfRef">Underscored Name Registration</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">RR Type</th>
+              <th class="text-left" rowspan="1" colspan="1">_NODE NAME</th>
+              <th class="text-left" rowspan="1" colspan="1">Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">SVCB</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>_ipn</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">This document, <a href="#discovery-model" class="auto internal xref">Section 3.1</a>
+</td>
+            </tr>
+          </tbody>
+        </table>
+</section>
+</div>
+<div id="svcb-service-parameter-keys">
+<section id="section-7.5">
+        <h3 id="name-svcb-service-parameter-keys">
+<a href="#section-7.5" class="section-number selfRef">7.5. </a><a href="#name-svcb-service-parameter-keys" class="section-name selfRef">SVCB Service Parameter Keys</a>
+        </h3>
+<p id="section-7.5-1">IANA is requested to assign a separate number to each of the following
+entries in "DNS SVCB Service Parameter Keys (SvcParamKeys)"
+(<span><a href="https://rfc-editor.org/rfc/rfc9460#section-14.3" class="relref">Section 14.3</a> of [<a href="#RFC9460" class="cite xref">RFC9460</a>]</span>).<a href="#section-7.5-1" class="pilcrow">¶</a></p>
+<span id="name-tcpclv4-service-parameter-r"></span><table class="center" id="table-4">
+          <caption>
+<a href="#table-4" class="selfRef">Table 4</a>:
+<a href="#name-tcpclv4-service-parameter-r" class="selfRef">TCPCLv4 Service Parameter Registration</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Field</th>
+              <th class="text-left" rowspan="1" colspan="1">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Number</td>
+              <td class="text-left" rowspan="1" colspan="1">TBD by IANA</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Name</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>tcpclv4</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Meaning</td>
+              <td class="text-left" rowspan="1" colspan="1">Endpoint offers Bundle Protocol TCPCL version 4 over TCP</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Change Controller</td>
+              <td class="text-left" rowspan="1" colspan="1">IETF</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Reference</td>
+              <td class="text-left" rowspan="1" colspan="1">This document, <a href="#tcpcl-binding" class="auto internal xref">Section 3.3</a>
+</td>
+            </tr>
+          </tbody>
+        </table>
+<span id="name-expected-peer-node-id-servi"></span><table class="center" id="table-5">
+          <caption>
+<a href="#table-5" class="selfRef">Table 5</a>:
+<a href="#name-expected-peer-node-id-servi" class="selfRef">Expected Peer Node ID Service Parameter Registration</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Field</th>
+              <th class="text-left" rowspan="1" colspan="1">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Number</td>
+              <td class="text-left" rowspan="1" colspan="1">TBD by IANA</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Name</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>bp-node-id</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Meaning</td>
+              <td class="text-left" rowspan="1" colspan="1">Expected Bundle Protocol Node ID of the peer at this endpoint</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Change Controller</td>
+              <td class="text-left" rowspan="1" colspan="1">IETF</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Reference</td>
+              <td class="text-left" rowspan="1" colspan="1">This document, <a href="#bp-node-id" class="auto internal xref">Section 3.4</a>
+</td>
+            </tr>
+          </tbody>
+        </table>
 </section>
 </div>
 </section>
@@ -2191,13 +2225,17 @@ delegations <span>[<a href="#IANA-NS-REQS" class="cite xref">IANA-NS-REQS</a>]</
         <dd>
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC2782">[RFC2782]</dt>
-        <dd>
-<span class="refAuthor">Gulbrandsen, A.</span>, <span class="refAuthor">Vixie, P.</span>, and <span class="refAuthor">L. Esibov</span>, <span class="refTitle">"A DNS RR for specifying the location of services (DNS SRV)"</span>, <span class="seriesInfo">RFC 2782</span>, <span class="seriesInfo">DOI 10.17487/RFC2782</span>, <time datetime="2000-02" class="refDate">February 2000</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2782">https://www.rfc-editor.org/rfc/rfc2782</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC3172">[RFC3172]</dt>
         <dd>
 <span class="refAuthor">Huston, G., Ed.</span>, <span class="refTitle">"Management Guidelines &amp; Operational Requirements for the Address and Routing Parameter Area Domain ("arpa")"</span>, <span class="seriesInfo">BCP 52</span>, <span class="seriesInfo">RFC 3172</span>, <span class="seriesInfo">DOI 10.17487/RFC3172</span>, <time datetime="2001-09" class="refDate">September 2001</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3172">https://www.rfc-editor.org/rfc/rfc3172</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC3629">[RFC3629]</dt>
+        <dd>
+<span class="refAuthor">Yergeau, F.</span>, <span class="refTitle">"UTF-8, a transformation format of ISO 10646"</span>, <span class="seriesInfo">STD 63</span>, <span class="seriesInfo">RFC 3629</span>, <span class="seriesInfo">DOI 10.17487/RFC3629</span>, <time datetime="2003-11" class="refDate">November 2003</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3629">https://www.rfc-editor.org/rfc/rfc3629</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC3986">[RFC3986]</dt>
+        <dd>
+<span class="refAuthor">Berners-Lee, T.</span>, <span class="refAuthor">Fielding, R.</span>, and <span class="refAuthor">L. Masinter</span>, <span class="refTitle">"Uniform Resource Identifier (URI): Generic Syntax"</span>, <span class="seriesInfo">STD 66</span>, <span class="seriesInfo">RFC 3986</span>, <span class="seriesInfo">DOI 10.17487/RFC3986</span>, <time datetime="2005-01" class="refDate">January 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3986">https://www.rfc-editor.org/rfc/rfc3986</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC4035">[RFC4035]</dt>
         <dd>
@@ -2210,6 +2248,14 @@ delegations <span>[<a href="#IANA-NS-REQS" class="cite xref">IANA-NS-REQS</a>]</
 <dt id="RFC8174">[RFC8174]</dt>
         <dd>
 <span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8552">[RFC8552]</dt>
+        <dd>
+<span class="refAuthor">Crocker, D.</span>, <span class="refTitle">"Scoped Interpretation of DNS Resource Records through "Underscored" Naming of Attribute Leaves"</span>, <span class="seriesInfo">BCP 222</span>, <span class="seriesInfo">RFC 8552</span>, <span class="seriesInfo">DOI 10.17487/RFC8552</span>, <time datetime="2019-03" class="refDate">March 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8552">https://www.rfc-editor.org/rfc/rfc8552</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9171">[RFC9171]</dt>
+        <dd>
+<span class="refAuthor">Burleigh, S.</span>, <span class="refAuthor">Fall, K.</span>, and <span class="refAuthor">E. Birrane, III</span>, <span class="refTitle">"Bundle Protocol Version 7"</span>, <span class="seriesInfo">RFC 9171</span>, <span class="seriesInfo">DOI 10.17487/RFC9171</span>, <time datetime="2022-01" class="refDate">January 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9171">https://www.rfc-editor.org/rfc/rfc9171</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9364">[RFC9364]</dt>
         <dd>
@@ -2243,6 +2289,10 @@ delegations <span>[<a href="#IANA-NS-REQS" class="cite xref">IANA-NS-REQS</a>]</
 <dt id="IANA-NS-REQS">[IANA-NS-REQS]</dt>
         <dd>
 <span class="refAuthor">IANA</span>, <span class="refTitle">"Technical requirements for authoritative name servers"</span>, <span>&lt;<a href="https://www.iana.org/help/nameserver-requirements">https://www.iana.org/help/nameserver-requirements</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="QBCL">[QBCL]</dt>
+        <dd>
+<span class="refAuthor">Taylor, R.</span> and <span class="refAuthor">E. Kline</span>, <span class="refTitle">"DTN QUIC Bundle Protocol Convergence Layer (qubicle)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ek-dtn-qubicle-03</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ek-dtn-qubicle-03">https://datatracker.ietf.org/doc/html/draft-ek-dtn-qubicle-03</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC1918">[RFC1918]</dt>
         <dd>
@@ -2284,9 +2334,9 @@ delegations <span>[<a href="#IANA-NS-REQS" class="cite xref">IANA-NS-REQS</a>]</
         <dd>
 <span class="refAuthor">Wicinski, T., Ed.</span>, <span class="refTitle">"DNS Privacy Considerations"</span>, <span class="seriesInfo">RFC 9076</span>, <span class="seriesInfo">DOI 10.17487/RFC9076</span>, <time datetime="2021-07" class="refDate">July 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9076">https://www.rfc-editor.org/rfc/rfc9076</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC9171">[RFC9171]</dt>
+<dt id="RFC9461">[RFC9461]</dt>
         <dd>
-<span class="refAuthor">Burleigh, S.</span>, <span class="refAuthor">Fall, K.</span>, and <span class="refAuthor">E. Birrane, III</span>, <span class="refTitle">"Bundle Protocol Version 7"</span>, <span class="seriesInfo">RFC 9171</span>, <span class="seriesInfo">DOI 10.17487/RFC9171</span>, <time datetime="2022-01" class="refDate">January 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9171">https://www.rfc-editor.org/rfc/rfc9171</a>&gt;</span>. </dd>
+<span class="refAuthor">Schwartz, B.</span>, <span class="refTitle">"Service Binding Mapping for DNS Servers"</span>, <span class="seriesInfo">RFC 9461</span>, <span class="seriesInfo">DOI 10.17487/RFC9461</span>, <time datetime="2023-11" class="refDate">November 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9461">https://www.rfc-editor.org/rfc/rfc9461</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9520">[RFC9520]</dt>
       <dd>
