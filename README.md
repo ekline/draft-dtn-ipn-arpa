@@ -1,8 +1,12 @@
-<!-- regenerate: on (set to off if you edit this file) -->
+<!-- regenerate: off -->
 
-# The ipn.arpa Zone and IPN DNS Operations
+# The bp7.arpa Zone and SVCB Discovery for IPN Nodes
 
-This is the working area for the individual Internet-Draft, "The ipn.arpa Zone and IPN DNS Operations".
+This individual Internet-Draft explores one option for BPv7 discovery.
+A BP Agent derives an SVCB query from an IPN destination. The answer can
+advertise the node itself or a relay that accepts bundles for it. The
+draft proposes `tcpclv4` to advertise the transport and an optional
+`bp-node-id` to identify the BP peer expected at each offered endpoint.
 
 * [Editor's Copy](https://ekline.github.io/draft-dtn-ipn-arpa/#go.draft-ek-dtn-ipn-arpa.html)
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-ek-dtn-ipn-arpa)
